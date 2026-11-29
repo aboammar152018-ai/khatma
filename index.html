@@ -491,7 +491,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-11-28a'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-11-29a'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -564,7 +564,7 @@ async function load(){
   if(!keep){tdbComp=null;tCancel=false}
   if(st.tdb){const T=st.tdb,tw=(T.wirds||[]).map(w=>({id:w.id,f:w.f,to:w.to,at:Date.parse(w.at),h:w.h==null?null:w.h,bn:w.bn||0,rd:{}})),by=Object.fromEntries(tw.map(w=>[w.id,w]));
     (T.reads||[]).forEach(x=>{const w=by[x.w];if(w)(w.rd[x.n]=w.rd[x.n]||{})[x.u]=Date.parse(x.t)});
-    G.tdb={topics:(T.topics||[]).map(t=>({n:t.n,s:t.s,a:t.a,b:t.b,l:t.l,t:t.t,r:t.r,c:t.c})),wirds:tw}}
+    G.tdb={topics:(T.topics||[]).map(t=>({n:t.n,s:t.s,a:t.a,b:t.b,l:t.l,t:t.t,r:t.r,c:t.c,ap:!!t.ap})),wirds:tw}}
   applyQueue();
 }
 async function refresh(){
@@ -616,8 +616,8 @@ window.addEventListener('popstate',e=>{const k=e.state&&e.state.k;
   if(TR&&TFULL&&k==='tread'){TFULL=false;TR.fullH=false;drawTR();return}
   if(TR&&k==='tfull')return;
   if(R&&k!=='read'){$('#layer').innerHTML='';R=null;readerClosed()}
-  if(TR&&k!=='tread'){closeTR();if(k!=='read'){VIEW=(k==='notes'||k==='settings'||k==='feedback'||k==='owner')?k:'home';render();return}}
-  VIEW=(k==='notes'||k==='settings'||k==='feedback'||k==='owner')?k:'home';if(VIEW!=='settings')delOpen=false;render();if(k!=='read')scrollTo(0,0)});
+  if(TR&&k!=='tread'){closeTR();if(k!=='read'){VIEW=(k==='notes'||k==='settings'||k==='feedback'||k==='owner'||k==='review')?k:'home';render();return}}
+  VIEW=(k==='notes'||k==='settings'||k==='feedback'||k==='owner'||k==='review')?k:'home';if(VIEW!=='settings')delOpen=false;render();if(k!=='read')scrollTo(0,0)});
 const screenHead=t=>`<div class="shead"><button class="back" id="sback" type="button">› رجوع</button><h2>${t}</h2></div>`;
 
 /* ---- تقدّم الختمة الجماعي ---- */
@@ -996,7 +996,7 @@ const tPtsR=(w,t)=>(w.h==null||t<=w.at+w.h*H?10:5)+(w.bn&&t<=w.at+w.bn*H?5:0);
 function tPoints(u){const seen=new Set();let p=0;G.tdb.wirds.forEach(w=>tRange(w).forEach(n=>{const t=w.rd[n]&&w.rd[n][u];if(t&&!seen.has(n)){seen.add(n);p+=tPtsR(w,t)}}));return p}
 const tPublished=n=>G.tdb.wirds.some(w=>n>=w.f&&n<=w.to);
 const tWirdOf=n=>[...G.tdb.wirds].reverse().find(w=>n>=w.f&&n<=w.to);
-const tReady=n=>{const t=TT(n);return !!(t&&t.c>0)};
+const tReady=n=>{const t=TT(n);return !!(t&&t.c>0&&(!(A&&A.owner)||t.ap))};
 const tCardsIn=(f,to)=>{let s=0;for(let n=f;n<=to;n++){const t=TT(n);s+=t?t.c:0}return s};
 const tLastReady=f=>{let e=f;while(tReady(e+1))e++;return e};
 const tCanRead=()=>A.role==='member'||selfReads();
@@ -1022,6 +1022,30 @@ function tIndex(rows,summary){
   return `<details class="card tidx" id="tidx" ${tIdxOpen?'open':''}><summary><span>فهرس الموضوعات</span><span class="sub">${summary}</span></summary>
     <ul class="list tlist">${rows}</ul></details>`}
 
+/* ---- مراجعة المحتوى (للمالك فقط): الاعتماد يجهّز الموضوع للنشر ولا يرسل شيئاً للأعضاء ---- */
+const rvNext=()=>TT_ALL().find(t=>t.c>0&&!t.ap&&!tPublished(t.n));
+let rvAll=false;
+function reviewRow(){if(!(A&&A.owner))return '';const all=TT_ALL().filter(t=>t.c>0),ap=all.filter(t=>t.ap).length;
+  return `<div class="card ownrow"><div class="row"><span class="grow"><b>مراجعة المحتوى</b><br><span class="sub">اعتمدتَ ${AR(ap)} من ${AR(all.length)}</span></span><button class="btn btn-ghost sm" id="to-review">فتح</button></div></div>`}
+function reviewView(){const all=TT_ALL().filter(t=>t.c>0),ap=all.filter(t=>t.ap).length,nx=rvNext();
+  const st=t=>tPublished(t.n)?'<span class="chip ok">منشور</span>':t.ap?'<span class="chip ok">معتمد</span>':'<span class="chip wait">لم يُراجع</span>';
+  const list=all.filter(t=>rvAll||(!t.ap&&!tPublished(t.n))).slice(0,rvAll?all.length:40);
+  return screenHead('مراجعة المحتوى')+`<div class="card"><p class="h"><span>التقدّم</span><span class="sub">اعتمدتَ ${AR(ap)} من ${AR(all.length)}</span></p>
+    <div class="bar"><i style="width:${all.length?Math.max(2,100*ap/all.length):0}%"></i></div>
+    ${nx?`<p class="sub" style="margin:12px 0 2px">التالي للمراجعة:</p><b>${AR(nx.n)}. ${esc(tName(nx))}</b><br><span class="sub">${esc(nx.l)} · ${nCardsT(nx.c)}</span>
+      <div class="row" style="margin-top:12px"><button class="btn btn-main" id="rv-start" style="flex:1">ابدأ المراجعة</button></div>`:'<p class="sub" style="margin:12px 0 0">اعتمدتَ كل الموضوعات الجاهزة.</p>'}
+    <p class="sub" style="margin:12px 0 0">الاعتماد لا يُرسل شيئاً للأعضاء. الموضوع المعتمد يظهر في «نشر ورد جديد» ويُنشر حين يأتي دوره في النشر التلقائي أو حين تنشره أنت.</p></div>
+  <div class="card"><p class="h"><span>${rvAll?'كل الموضوعات':'لم يُراجع بعد'}</span><button class="back" id="rv-all" type="button">${rvAll?'لم يُراجع فقط':'عرض الكل'}</button></p>
+    <ul class="list tlist">${list.map(t=>`<li data-rv="${t.n}" tabindex="0" role="button" class="trow"><span class="tn num">${AR(t.n)}</span><span class="grow"><span class="tt">${esc(tName(t))}</span>${t.t?`<br><span class="sub">${esc(t.l)}</span>`:''}</span>${st(t)}</li>`).join('')||'<li class="sub">لا شيء هنا.</li>'}</ul></div>`}
+function bindReview(){const b=$('#sback');if(b)b.onclick=back;
+  const s0=$('#rv-start');if(s0)s0.onclick=()=>{const nx=rvNext();if(nx)openTopic(nx.n,false,true)};
+  const al=$('#rv-all');if(al)al.onclick=()=>{rvAll=!rvAll;render()};
+  document.querySelectorAll('[data-rv]').forEach(el=>{const op=()=>openTopic(+el.dataset.rv,false,true);el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}})}
+async function tApprove(btn,on){const t=TR&&TR.t;if(!t)return;btn.disabled=true;btn.textContent=on?'جارٍ الاعتماد…':'جارٍ الإلغاء…';
+  const {error}=await sb.rpc('tdb_approve',{p_topic:t.n,p_on:on});
+  if(error){btn.disabled=false;drawTR();return toast(/already published/i.test(error.message)?'هذا الموضوع نُشر بالفعل، فلا يمكن إلغاء اعتماده.':errMsg(error))}
+  const x=TT(t.n);if(x)x.ap=on;t.ap=on;saveCache();drawTR();
+  toast(on?`اعتُمد الموضوع ${AR(t.n)}، وأصبح جاهزاً للنشر`:`أُلغي اعتماد الموضوع ${AR(t.n)}`)}
 function tdbAdminView(){
   const T=G.tdb, w=tCur(), mem=G.members, all=w?w.to-w.f+1:0;
   const done=w?mem.filter(m=>tDoneW(w,m.id)):[], pend=w?mem.filter(m=>!tDoneW(w,m.id)):[];
@@ -1064,10 +1088,10 @@ function tdbAdminView(){
     <div class="field" style="margin-top:12px"><label for="t-hours">مدة القراءة</label>
       <select id="t-hours">${[12,24,48,72].map(h=>`<option value="${h}" ${(tdbComp.h||24)===h?'selected':''}>${AR(h)} ساعة</option>`).join('')}</select></div>
     <div class="row" style="margin-top:14px"><button class="btn btn-ghost" id="t-pv">معاينة الورد</button><button class="btn btn-main" id="t-pub">${G.personal?'نشر الورد':`نشر الورد وإشعار ${AR(mem.length)} ${mem.length>2&&mem.length<11?'أعضاء':'عضو'}`}</button></div>`
-    :`<p class="sub" style="margin:10px 0 0">نُشرت كل الموضوعات الجاهزة. تُضاف موضوعات جديدة تباعاً بإذن الله، أو اختر موضوعاً سابقاً لتعيد نشره.</p>`}`
+    :A.owner&&TT(G.nextTopic)&&TT(G.nextTopic).c>0&&!TT(G.nextTopic).ap?`<p class="sub" style="margin:10px 0 0">الموضوع التالي (${AR(G.nextTopic)}) لم يُعتمد بعد. اعتمده من «مراجعة المحتوى» ليظهر هنا ويُنشر في دوره.</p>`:`<p class="sub" style="margin:10px 0 0">نُشرت كل الموضوعات الجاهزة. تُضاف موضوعات جديدة تباعاً بإذن الله، أو اختر موضوعاً سابقاً لتعيد نشره.</p>`}`
     :'<p class="empty">لا توجد موضوعات جاهزة بعد.</p>'}
   </div>
-  ${tIndex(T.topics.map(t=>tRow(t.n,{state:tPublished(t.n)?'ok':'pend',sub:t.c?nCardsT(t.c):'قيد الإعداد'})).join(''),`نُشر ${AR(pubCount)} من ${AR(T.topics.length)}`)}`;
+  ${tIndex(T.topics.map(t=>tRow(t.n,{state:tPublished(t.n)?'ok':'pend',sub:!t.c?'قيد الإعداد':A.owner&&!t.ap&&!tPublished(t.n)?'لم يُعتمد':nCardsT(t.c)})).join(''),`نُشر ${AR(pubCount)} من ${AR(T.topics.length)}`)}${reviewRow()}`;
 }
 function bindTopicRows(){document.querySelectorAll('[data-topic]').forEach(el=>{const op=()=>openTopic(+el.dataset.topic);el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}});
   const d=$('#tidx');if(d)d.ontoggle=()=>{tIdxOpen=d.open}}
@@ -1138,10 +1162,10 @@ async function tdbCards(t){
   if(error)throw error;const cards=(data||[]).map(x=>x.body);
   if(cards.length){try{Object.keys(localStorage).filter(x=>x.startsWith('khatma-tdbc-'+t.n+'-')).forEach(x=>localStorage.removeItem(x))}catch(e){}lsSet(tCacheKey(t),JSON.stringify(cards))}
   return cards}
-async function openTopic(n,replace){const t=TT(n);if(!t||!t.c||opening)return;opening=true;
+async function openTopic(n,replace,rv){if(rv===undefined)rv=!!(replace&&TR&&TR.rv);const t=TT(n);if(!t||!t.c||opening)return;opening=true;
   let cards;try{cards=await tdbCards(t)}catch(e){opening=false;return toast(isNetErr(e)?'هذا الموضوع لم يُحفظ على جهازك بعد. افتحه مرة وأنت متصل بالإنترنت.':errMsg(e))}
   opening=false;if(!cards.length)return toast('هذا الموضوع لم يُجهَّز بعد.');
-  const w=tWirdOf(n),fh=!!(replace&&TR&&TR.fullH);if(!replace)TFULL=false;TR={n,t,cards,i:0,w,canRead:!!w&&tCanRead(),fullH:fh};
+  const w=tWirdOf(n),fh=!!(replace&&TR&&TR.fullH);if(!replace)TFULL=false;TR={n,t,cards,i:0,w,canRead:!rv&&!!w&&tCanRead(),fullH:fh,rv};
   if(!replace)history.pushState({k:'tread',n:((history.state&&history.state.n)||0)+1},'');
   drawTR();wake();setTimeout(startTHint,900);}
 // الآيات المقتبسة داخل الشرح ﴿…﴾ تُكتب بخط المصحف (خط الواجهة لا يدعم علامات الرسم العثماني)
@@ -1174,12 +1198,14 @@ function drawTR(){if(!TR)return;if(TR.seq)TR.t=TR.seq[TR.i].t;const {t,cards,i,w
         <div class="row" style="margin-top:8px;gap:8px"><button class="btn btn-main" id="rep-send" style="flex:1">إرسال البلاغ</button><button class="btn btn-ghost" id="rep-no">إلغاء</button></div></div>`
         :`<button class="back tr-rep" id="tr-rep">بلّغ عن خطأ في هذه البطاقة</button>`}
       ${sq&&sq.k===0&&i>0?`<p class="tr-note">الموضوع التالي في الورد</p>`:''}
-      ${TR.pv&&last?`<p class="sub" style="text-align:center;margin:12px 0 0">انتهت معاينة الورد: ${nTopics(TR.pv.to-TR.pv.f+1)} · ${nCardsT(cards.length)}</p>`
+      ${TR.rv&&last?`<p class="sub" style="text-align:center;margin:12px 0 0">${tPublished(TR.t.n)?'هذا الموضوع منشور بالفعل.':TR.t.ap?`الموضوع ${AR(TR.t.n)} معتمد وجاهز للنشر ✓`:`انتهت مراجعة الموضوع ${AR(TR.t.n)}. الاعتماد لا يُرسل شيئاً للأعضاء.`}</p>`
+         :TR.pv&&last?`<p class="sub" style="text-align:center;margin:12px 0 0">انتهت معاينة الورد: ${nTopics(TR.pv.to-TR.pv.f+1)} · ${nCardsT(cards.length)}</p>`
         :!TR.canRead&&last?`<p class="sub" style="text-align:center;margin:12px 0 0">${A.role==='admin'?'معاينة: القراءة تُسجَّل للأعضاء فقط.':'هذا الموضوع لم يُنشر في ورد بعد.'}</p>`:''}</div></div>
     <div class="r-foot"><div class="r-in">
       ${TFULL?'':`<button class="fullbtn tr-full" id="tr-full" aria-label="ملء الشاشة" title="ملء الشاشة"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`}
       <button class="btn btn-ghost" id="tr-prev" ${i?'':'disabled'}>السابق</button>
-      ${last&&TR.pv?'<button class="btn btn-ghost" id="tr-close">إغلاق</button><button class="btn btn-main grow" id="tr-pub">نشر الورد</button>':last?(TR.canRead?(read?'<button class="btn btn-ok grow" id="tr-done" disabled>قرأتها ✓</button>':'<button class="btn btn-main grow" id="tr-done">قرأتها</button>')
+      ${last&&TR.rv?(tPublished(TR.t.n)?'<button class="btn btn-ghost grow" id="tr-close">إغلاق</button>':TR.t.ap?(rvNext()?'<button class="btn btn-ghost" id="tr-unap">إلغاء الاعتماد</button><button class="btn btn-main grow" id="tr-rvnext">الموضوع التالي</button>':'<button class="btn btn-ghost" id="tr-unap">إلغاء الاعتماد</button><button class="btn btn-main grow" id="tr-close">إغلاق</button>'):'<button class="btn btn-ghost" id="tr-close">إغلاق</button><button class="btn btn-ok grow" id="tr-ap">اعتماد ✓</button>')
+        :last&&TR.pv?'<button class="btn btn-ghost" id="tr-close">إغلاق</button><button class="btn btn-main grow" id="tr-pub">نشر الورد</button>':last?(TR.canRead?(read?'<button class="btn btn-ok grow" id="tr-done" disabled>قرأتها ✓</button>':'<button class="btn btn-main grow" id="tr-done">قرأتها</button>')
         :'<button class="btn btn-main grow" id="tr-close">إغلاق</button>'):'<button class="btn btn-main grow" id="tr-next">التالي</button>'}
     </div></div></div>`;
   const step=d=>{const j=TR.i+d;if(j<0||j>=TR.cards.length)return false;TR.i=j;TR.rep=false;TR.repText='';drawTR();const b=$('#tr-body');if(b)b.scrollTop=0;return true};
@@ -1194,6 +1220,8 @@ function drawTR(){if(!TR)return;if(TR.seq)TR.t=TR.seq[TR.i].t;const {t,cards,i,w
   const rs=$('#rep-send');if(rs)rs.onclick=()=>sendReport(rs);
   const sh=$('#tr-share');if(sh)sh.onclick=()=>shareTCard(sh);
   document.querySelectorAll('[data-tfs]').forEach(b=>b.onclick=()=>tfsSet(+b.dataset.tfs*0.1));
+  const ta=$('#tr-ap');if(ta)ta.onclick=()=>tApprove(ta,true);const tu=$('#tr-unap');if(tu)tu.onclick=()=>tApprove(tu,false);
+  const tn=$('#tr-rvnext');if(tn)tn.onclick=()=>{const nx=rvNext();if(nx)openTopic(nx.n,true,true)};
   const tp=$('#tr-pub');if(tp)tp.onclick=()=>pubAsk(async()=>{tp.disabled=true;tp.textContent='جارٍ النشر…';const {f,to}=TR.pv;trBack();await tdbPublish(f,to)});
   const b=$('#tr-body');if(b){let x0=0,y0=0,t0=0;b.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY;t0=Date.now()},{passive:true});
     b.addEventListener('touchend',e=>{const p=e.changedTouches[0],dx=p.clientX-x0,dy=p.clientY-y0;
@@ -2287,7 +2315,7 @@ function syncTz(){try{if(!A)return;const tz=Intl.DateTimeFormat().resolvedOption
 /* ---------- لوحة المالك (تظهر لحساب المالك فقط، والسيرفر يتحقق بنفسه) ---------- */
 let OWNUS=null,OWN=null,ownBusy=false,ownErr='',ownRep=null,ownRepText='',ownOldErr=false;
 const ownerRow=()=>A&&A.owner?`<div class="card ownrow"><div class="row"><span class="grow"><b>🛠 لوحة المالك</b><br><span class="sub">الأرقام، الحسابات المعلقة، الرسائل والأخطاء${(Date.now()-bkLast())>=8*864e5?' · <b style="color:var(--gold)">حان وقت النسخة الاحتياطية</b>':''}</span></span><button class="btn btn-ghost sm" id="to-owner">فتح</button></div></div>`:'';
-function bindOwnerRow(){const b=$('#to-owner');if(b)b.onclick=()=>{go('owner');loadOwner()}}
+function bindOwnerRow(){const b=$('#to-owner');if(b)b.onclick=()=>{go('owner');loadOwner()};const r=$('#to-review');if(r)r.onclick=()=>{rvAll=false;go('review')}}
 let OWNBK=null;
 const bkLast=()=>Math.max(+lsGet('khatma-backup-at')||0,+lsGet('khatma-autobk')||0);
 async function loadOwner(){if(ownBusy)return;ownBusy=true;ownErr='';if(VIEW==='owner'&&!OWN)render();
@@ -2527,6 +2555,7 @@ function render(){
   if(recovery||!A){$('#view').innerHTML=err+authView()+(recovery?'':`<div class="fbauth">${feedbackRow()}</div>`);bindAuth();toFb();return}
   if(VIEW==='notes'){$('#view').innerHTML=err+notesView();bindNotes();return}
   if(VIEW==='owner'&&A.owner){$('#view').innerHTML=err+ownerView();bindOwner();return}
+  if(VIEW==='review'&&A.owner&&G&&G.tdb){$('#view').innerHTML=err+reviewView();bindReview();return}
   if(!G&&GSET){VIEW='home';$('#view').innerHTML=err+gsetView();bindGset();return}
   if(G&&GSET)setGset(null);
   if(PK&&G&&G.personal){const TD=G.kind==='tadabbur';

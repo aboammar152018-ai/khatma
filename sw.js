@@ -1,28 +1,48 @@
 // ختمة: عامل الخدمة (فتح سريع + العمل بدون إنترنت + الإشعارات)
-const CACHE = 'khatma-v13';
+const CACHE = 'khatma-v14';
+// ملفات ثابتة: اسمها فيه رقم إصدارها، فلا تتغير أبداً. تُحفظ في مخزن دائم لا يُمسح مع كل تحديث
+const STATIC = 'khatma-static-v1';
 const SB_LIB = '/supabase-2.117.3.js';
 const TEXT = '/quran-text-v2.js';
+const FIXED = [SB_LIB, TEXT, '/kfgqpc-hafs-v22.ttf', '/honorifics.woff2'];
 const QCF_CACHE = 'khatma-qcf-v1'; // صفحات وخطوط مصحف المدينة (تُحفظ عشان تفتح بدون إنترنت)
+const KEEP = [CACHE, STATIC, QCF_CACHE];
 const isQcf = (u) => u.host === 'cdn.jsdelivr.net' && u.pathname.startsWith('/npm/quran-qcf4@');
+const isStatic = (u) => (u.origin === location.origin && FIXED.includes(u.pathname)) || u.host === 'fonts.googleapis.com' || u.host === 'fonts.gstatic.com';
+
+// طلب من الشبكة بمهلة: لو الشبكة علّقت (نت ضعيف، أو متصفح يمنع الطلب) لا ينتظر التطبيق للأبد
+const timed = (p, ms) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('timeout')), ms); p.then((x) => { clearTimeout(t); res(x); }, (e) => { clearTimeout(t); rej(e); }); });
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(async (c) => {
-    await c.addAll(['/', '/manifest.json', '/icon-192.png', '/badge-96.png', '/kfgqpc-hafs-v22.ttf', '/honorifics.woff2']).catch(() => {});
-    await c.add(SB_LIB).catch(() => {});
-  }));
+  e.waitUntil((async () => {
+    // كل ملف لوحده: فشل ملف واحد لا يُضيّع حفظ الباقي
+    const c = await caches.open(CACHE);
+    await Promise.allSettled(['/', '/manifest.json', '/icon-192.png', '/badge-96.png'].map((f) => c.add(f)));
+    const s = await caches.open(STATIC);
+    await Promise.allSettled(FIXED.filter((f) => f !== TEXT).map(async (f) => { if (!(await s.match(f))) await s.add(f); }));
+  })());
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE && k !== QCF_CACHE) await caches.delete(k);
+    const s = await caches.open(STATIC), c = await caches.open(CACHE);
+    for (const k of await caches.keys()) {
+      if (KEEP.includes(k)) continue;
+      // قبل مسح مخزن قديم: انقل منه ما لم يُحفظ في المخزن الجديد (الملفات الثابتة والصفحة)
+      try {
+        const old = await caches.open(k);
+        for (const req of await old.keys()) {
+          const u = new URL(req.url);
+          const dst = isStatic(u) ? s : (u.origin === location.origin && u.pathname === '/') ? c : null;
+          if (dst && !(await dst.match(req))) { const r = await old.match(req); if (r) await dst.put(req, r); }
+        }
+      } catch (_) {}
+      await caches.delete(k);
+    }
     await self.clients.claim();
   })());
 });
-
-// ملفات لا تتغير (المكتبة، الخطوط، نص المصحف): من النسخة المحفوظة دائماً
-const isStatic = (u) => (u.origin === location.origin && u.pathname === SB_LIB) || u.host === 'fonts.googleapis.com' || u.host === 'fonts.gstatic.com'
-  || (u.origin === location.origin && u.pathname === TEXT);
 
 self.addEventListener('fetch', (e) => {
   const r = e.request;
@@ -41,11 +61,11 @@ self.addEventListener('fetch', (e) => {
   }
 
   if (isStatic(u)) {
-    e.respondWith(caches.open(CACHE).then(async (c) => {
-      const hit = await c.match(r);
+    e.respondWith(caches.open(STATIC).then(async (s) => {
+      const hit = (await s.match(r)) || (await caches.match(r));
       if (hit) return hit;
-      const res = await fetch(r);
-      if (res.ok || res.type === 'opaque') c.put(r, res.clone());
+      const res = await timed(fetch(r), 15000);
+      if (res.ok || res.type === 'opaque') s.put(r, res.clone());
       return res;
     }));
     return;
@@ -54,7 +74,7 @@ self.addEventListener('fetch', (e) => {
   // الصفحة: تفتح فوراً من النسخة المحفوظة، وتتحدث في الخلفية للمرة القادمة
   if (r.mode === 'navigate' && u.origin === location.origin && u.pathname !== '/privacy.html') {
     e.respondWith(caches.open(CACHE).then(async (c) => {
-      const hit = await c.match('/');
+      const hit = (await c.match('/')) || (await caches.match('/'));
       const net = fetch(r).then((res) => { if (res.ok) c.put('/', res.clone()); return res; });
       if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
       return net.catch(() => caches.match('/'));

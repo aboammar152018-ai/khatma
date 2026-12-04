@@ -491,7 +491,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-11-29d'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-04a'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -742,6 +742,7 @@ function adminView(){
   </div>
   <div class="card" id="composer">
     <h2>نشر ورد جديد</h2>
+    ${G.khatmas>0&&G.nextRub===1&&G.wirds.length?`<p style="margin:6px 0 12px;padding:10px 12px;border-radius:10px;background:var(--gold-soft);border:1px solid var(--gold);font-size:14px;line-height:1.7">🌿 اكتملت الختمة${G.khatmas>1?` رقم ${AR(G.khatmas)}`:''} بحمد الله. الورد القادم من الفاتحة، ويمكنك تغيير البداية.</p>`:''}
     <div class="field"><span class="lbl">مقدار الورد</span>
       <div class="opts">${UNITS.map(u=>`<button data-unit="${u.n}" aria-pressed="${G.unit===u.n}">${u.t}<small>${u.s}</small></button>`).join('')}</div>${etaLine(startRub,G.unit,0)}</div>
     <div class="field"><span class="lbl">من أين يبدأ؟</span>
@@ -1101,6 +1102,7 @@ function tdbAdminView(){
   ${reviewCard()}
   <div class="card" id="tcomposer">
     <h2>نشر ورد جديد</h2>
+    ${G.khatmas>0&&G.nextTopic===Math.min(...T.topics.map(t=>t.n))&&T.wirds&&T.wirds.length?`<p style="margin:6px 0 12px;padding:10px 12px;border-radius:10px;background:var(--gold-soft);border:1px solid var(--gold);font-size:14px;line-height:1.7">🌿 اكتملت الختمة${G.khatmas>1?` رقم ${AR(G.khatmas)}`:''} بحمد الله. الورد القادم من الموضوع الأول، ويمكنك تغييره.</p>`:''}
     ${ready.length?`<div class="field"><label for="t-from">من موضوع</label>
       ${tPickBtn('t-from',f)}</div>
     ${f?`<div class="field"><label for="t-to">إلى موضوع</label>

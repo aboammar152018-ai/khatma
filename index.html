@@ -491,7 +491,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-04a'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-04b'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -548,9 +548,9 @@ async function load(){
   if(!PK&&st.group&&gkind(st.group)!==getTab()&&tabGroups(getTab()).length){if(getSelGroup()===st.group.id)setSelGroup('');setTab(gkind(st.group));setSelGroup(st.group.id)}
   NOTES=(st.notes||[]).map(n=>({id:n.id,t:Date.parse(n.t),text:n.text,read:n.read}));
   if(!st.group){G=null;return}
-  const grp=st.group;
+  const grp=st.group, KS=grp.kh_start_at?Date.parse(grp.kh_start_at):0;
   const wirds=(st.wirds||[]).map(w=>({id:w.id,startRub:w.start_rub,endRub:w.end_rub,count:w.count,start:w.start_ayah,end:w.end_ayah,p1:w.p1,p2:w.p2,
-    at:Date.parse(w.created_at),hours:w.hours,bonus:w.bonus_hours||0,done:{}}));
+    at:Date.parse(w.created_at),hours:w.hours,bonus:w.bonus_hours||0,done:{}})).filter(w=>!KS||w.at>KS);
   const byId=Object.fromEntries(wirds.map(w=>[w.id,w]));
   (st.completions||[]).forEach(c=>{const w=byId[c.w];if(w)w.done[c.u]=Date.parse(c.t)});
   const keep=G&&G.id===grp.id;if(!keep){autoDirty=false;bonusDirty=false}
@@ -560,9 +560,10 @@ async function load(){
      auto:keep&&autoDirty?G.auto:{enabled:!!grp.auto_enabled,time:String(grp.auto_time||'08:00').slice(0,5),days:grp.auto_days||[0,1,2,3,4,5,6],
        unit:grp.auto_unit||2,hours:grp.auto_hours||24,tz:grp.tz||'Asia/Riyadh',last:grp.auto_last||null},
      bonus:keep&&bonusDirty?G.bonus:{enabled:!!grp.bonus_enabled,hours:grp.bonus_hours||6},
-     kind:gkind(grp),personal:!!grp.personal,nextTopic:grp.next_topic||1,tdb:null};
+     kind:gkind(grp),personal:!!grp.personal,nextTopic:grp.next_topic||1,tdb:null,
+     paused:!!grp.kh_paused,khRe:grp.kh_from||null,ptsFrom:KS};
   if(!keep){tdbComp=null;tCancel=false}
-  if(st.tdb){const T=st.tdb,tw=(T.wirds||[]).map(w=>({id:w.id,f:w.f,to:w.to,at:Date.parse(w.at),h:w.h==null?null:w.h,bn:w.bn||0,rd:{}})),by=Object.fromEntries(tw.map(w=>[w.id,w]));
+  if(st.tdb){const T=st.tdb,tw=(T.wirds||[]).map(w=>({id:w.id,f:w.f,to:w.to,at:Date.parse(w.at),h:w.h==null?null:w.h,bn:w.bn||0,rd:{}})).filter(w=>!KS||w.at>KS),by=Object.fromEntries(tw.map(w=>[w.id,w]));
     (T.reads||[]).forEach(x=>{const w=by[x.w];if(w)(w.rd[x.n]=w.rd[x.n]||{})[x.u]=Date.parse(x.t)});
     G.tdb={topics:(T.topics||[]).map(t=>({n:t.n,s:t.s,a:t.a,b:t.b,l:t.l,t:t.t,r:t.r,c:t.c,ap:!!t.ap})),wirds:tw}}
   applyQueue();
@@ -616,8 +617,8 @@ window.addEventListener('popstate',e=>{const k=e.state&&e.state.k;
   if(TR&&TFULL&&k==='tread'){TFULL=false;TR.fullH=false;drawTR();return}
   if(TR&&k==='tfull')return;
   if(R&&k!=='read'){$('#layer').innerHTML='';R=null;readerClosed()}
-  if(TR&&k!=='tread'){closeTR();if(k!=='read'){VIEW=(k==='notes'||k==='settings'||k==='feedback'||k==='owner'||k==='review')?k:'home';render();return}}
-  VIEW=(k==='notes'||k==='settings'||k==='feedback'||k==='owner'||k==='review')?k:'home';if(VIEW!=='settings')delOpen=false;render();if(k!=='read')scrollTo(0,0)});
+  if(TR&&k!=='tread'){closeTR();if(k!=='read'){VIEW=(k==='notes'||k==='settings'||k==='feedback'||k==='owner'||k==='review'||k==='newkh')?k:'home';render();return}}
+  VIEW=(k==='notes'||k==='settings'||k==='feedback'||k==='owner'||k==='review'||k==='newkh')?k:'home';if(VIEW!=='settings')delOpen=false;render();if(k!=='read')scrollTo(0,0)});
 const screenHead=t=>`<div class="shead"><button class="back" id="sback" type="button">› رجوع</button><h2>${t}</h2></div>`;
 
 /* ---- تقدّم الختمة الجماعي ---- */
@@ -657,7 +658,7 @@ function khatmaCard(){
     const ms=G.members, known=ms.filter(m=>m.kh), comp=known.filter(m=>m.kh.complete).length, clean=known.filter(m=>!m.kh.missed).length;
     if(last&&ms.length&&known.length===ms.length&&comp===ms.length)return `<div class="card khatm"><p class="h"><span>الختمة رقم ${AR(num)}</span><span>١٠٠٪</span></p>
       <div class="big">${G.personal?(part?'تمّت أوراد الختمة':'تمّت ختمة القرآن الكريم'):part?'أتمّ كل الأعضاء أوراد الختمة':'ختم كل الأعضاء القرآن الكريم'}</div><div class="q">${DUA}</div>
-      <p class="sub" style="margin:6px 0 0">الورد القادم يبدأ ختمة جديدة من سورة الفاتحة.</p></div>`;
+      ${G.paused?'':'<p class="sub" style="margin:6px 0 0">الورد القادم يبدأ ختمة جديدة من سورة الفاتحة.</p>'}</div>`;
     return `<div class="card prog"><p class="h"><span>الختمة رقم ${AR(num)}</span><span class="num">${AR(gpct)}٪</span></p>
       <div class="bar gold"><i style="width:${gpct}%"></i></div>
       <p class="sub" style="margin:6px 0 0">${w?`${G.personal?'وصل وِردك':'وصلت المجموعة'} إلى ${ref(w.end)}`:'تبدأ الختمة مع أول ورد'}${prevTxt}</p>
@@ -666,7 +667,7 @@ function khatmaCard(){
   const mk=myKh(A.mid);
   if(mk.complete)return `<div class="card khatm"><p class="h"><span>الختمة رقم ${AR(num)}</span><span>١٠٠٪</span></p>
     <div class="big">${mk.full&&!part?'ختمت القرآن الكريم':'أتممت أوراد الختمة'}</div><div class="q">${DUA}</div>
-    <p class="sub" style="margin:6px 0 0">${mk.full?'تقبّل الله منك.':'كل الأوراد منذ انضمامك، تقبّل الله منك.'} الورد القادم يبدأ ختمة جديدة من سورة الفاتحة.</p></div>`;
+    <p class="sub" style="margin:6px 0 0">${mk.full?'تقبّل الله منك.':'كل الأوراد منذ انضمامك، تقبّل الله منك.'}${G.paused?'':' الورد القادم يبدأ ختمة جديدة من سورة الفاتحة.'}</p></div>`;
   const q=khSeg().filter(x=>x.done[A.mid]&&isQueued(x)), k=mk.k;
   const rubs=k?k.rubs+q.reduce((a,x)=>a+x.endRub-x.startRub+1,0):mk.asg.filter(x=>x.done[A.mid]).reduce((a,x)=>a+x.endRub-x.startRub+1,0);
   const done=k?k.done+q.length:mk.asg.length-mk.rem.length, asg=k?Math.max(k.assigned,done):mk.asg.length, pct=Math.min(100,Math.round(100*rubs/khSpan()));
@@ -740,9 +741,9 @@ function adminView(){
     ${G.personal?'':'<button class="btn btn-ghost" id="to-invite">دعوة الأعضاء</button>'}
     <button class="btn btn-ghost" id="to-settings">⚙ إعدادات ${G.personal?'ختمتي':'المجموعة'}</button>
   </div>
-  <div class="card" id="composer">
+  ${G.paused?khDoneBox():`<div class="card" id="composer">
     <h2>نشر ورد جديد</h2>
-    ${G.khatmas>0&&G.nextRub===1&&G.wirds.length?`<p style="margin:6px 0 12px;padding:10px 12px;border-radius:10px;background:var(--gold-soft);border:1px solid var(--gold);font-size:14px;line-height:1.7">🌿 اكتملت الختمة${G.khatmas>1?` رقم ${AR(G.khatmas)}`:''} بحمد الله. الورد القادم من الفاتحة، ويمكنك تغيير البداية.</p>`:''}
+    ${!G.ptsFrom&&G.khatmas>0&&G.nextRub===1&&G.wirds.length?`<p style="margin:6px 0 12px;padding:10px 12px;border-radius:10px;background:var(--gold-soft);border:1px solid var(--gold);font-size:14px;line-height:1.7">🌿 اكتملت الختمة${G.khatmas>1?` رقم ${AR(G.khatmas)}`:''} بحمد الله. الورد القادم من الفاتحة، ويمكنك تغيير البداية.</p>`:''}
     <div class="field"><span class="lbl">مقدار الورد</span>
       <div class="opts">${UNITS.map(u=>`<button data-unit="${u.n}" aria-pressed="${G.unit===u.n}">${u.t}<small>${u.s}</small></button>`).join('')}</div>${etaLine(startRub,G.unit,0)}</div>
     <div class="field"><span class="lbl">من أين يبدأ؟</span>
@@ -759,8 +760,86 @@ function adminView(){
       <div class="sub"><b>${AR(pages)}</b> صفحات · <b>${AR(ayahs)}</b> آية · صفحات المصحف ${AR(pv.p1)}–${AR(pv.p2)}${pv.endRub===240?' · <b>هذا الورد يختم القرآن</b>':''}${G.bonus.enabled?` · ⭐ مكافأة لأول ${AR(G.bonus.hours)} ساعات`:''}</div>
     </div>
     <div class="row" style="margin-top:14px"><button class="btn btn-main" id="publish">${G.personal?'نشر الورد':`نشر الورد وإشعار ${AR(G.members.length)} ${G.members.length>2&&G.members.length<11?'أعضاء':'عضو'}`}</button></div>
-  </div>`;
+  </div>`}`;
 }
+/* ---- اكتمال الختمة: إعادة نفس الختمة أو بدء ختمة جديدة ---- */
+const khFromTxt=f=>G.kind==='tadabbur'?(TT(f)?`الموضوع ${AR(f)}. ${esc(tName(TT(f)))}`:`الموضوع ${AR(f)}`):`${rubLabel(f)} — ${ref(rubStart(f))}`;
+const khResetTxt=()=>G.personal?'الإحصائيات':'النقاط والترتيب والإحصائيات';
+function khPauseNote(){return G.paused?`<div class="card"><p style="margin:0;font-size:15px;line-height:1.8">🌿 تقبّل الله، لقد أتممت الختمة. الورد القادم يصلك حين يبدأ المشرف الختمة التالية بإذن الله.</p></div>`:''}
+function khDoneBox(){const td=G.kind==='tadabbur';
+  return `<div class="card khdone" id="${td?'tcomposer':'composer'}">
+    <h2>🌿 تقبّل الله، اكتملت الختمة${G.khatmas>1?` رقم ${AR(G.khatmas)}`:''}</h2>
+    <p class="sub" style="margin:4px 0 14px">النشر متوقف${G.auto.enabled?'، والتلقائي أيضاً،':''} حتى تختار كيف تبدأ الختمة التالية.</p>
+    <button class="btn btn-main" id="kh-same" style="width:100%">إعادة نفس الختمة</button>
+    <p class="sub" style="margin:6px 0 14px">من ${khFromTxt(G.khRe||1)}، بنفس الإعدادات.</p>
+    <button class="btn btn-ghost" id="kh-new" style="width:100%">ختمة جديدة</button>
+    <p class="sub" style="margin:6px 0 0">تختار البداية ومقدار الورد والنشر التلقائي من جديد.</p>
+    <p class="sub" style="margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)">في الحالتين تبدأ ${khResetTxt()} من الصفر، وتبقى الختمات السابقة محسوبة.</p></div>`}
+function bindKhDone(){const a=$('#kh-same');if(a)a.onclick=khSame;const b=$('#kh-new');if(b)b.onclick=khNew}
+function khAsk(){if(!G||!G.paused||G.adminId!==A.mid||VIEW!=='home'||R||TR||$('#layer').innerHTML.trim())return;
+  const k='khatma-khask-'+G.id+'-'+G.khatmas;if(lsGet(k))return;lsSet(k,'1');
+  $('#layer').innerHTML=`<div class="modal"><div class="dlg">
+    <div class="big">🌿 تقبّل الله، لقد أتممت الختمة</div>
+    <div class="sub">${G.personal?'':'النشر متوقف حتى تختار. '}كيف تبدأ الختمة التالية؟</div>
+    <button class="btn btn-main" id="ka-same">إعادة نفس الختمة</button>
+    <button class="btn btn-ghost" id="ka-new">ختمة جديدة</button>
+    <button class="back" id="ka-later" style="align-self:center">لاحقاً</button></div></div>`;
+  $('#ka-later').onclick=()=>{$('#layer').innerHTML=''};
+  $('#ka-same').onclick=()=>{$('#layer').innerHTML='';khSame()};
+  $('#ka-new').onclick=()=>{$('#layer').innerHTML='';khNew()}}
+// لو موعد النشر التلقائي فات اليوم، تبدأ الختمة من الموعد القادم ولا يُنشر فوراً
+async function khAutoGuard(on,time){if(!on)return;const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Riyadh'}catch(_){return 'Asia/Riyadh'}})(),n=nowIn(tz);
+  if(n.time>=time&&!(G.auto.last&&G.auto.last>=n.date))await sb.from('groups').update({tz,auto_last:n.date}).eq('id',G.id)}
+async function khRestart(from,set){
+  await khAutoGuard(set?set.auto_enabled:G.auto.enabled,set&&set.auto_time||G.auto.time);
+  const {error}=await sb.rpc('kh_restart',{p_group:G.id,p_from:from,p_settings:set||null});
+  if(error){toast(/not paused/i.test(error.message)?'بدأت الختمة التالية بالفعل.':errMsg(error));await refresh();return false}
+  if(set&&set.unit){G.unit=set.unit;G.hours=set.hours}
+  comp={mode:'continue',pick:null};tdbComp=null;autoDirty=false;await refresh();return true}
+const khDoneToast=()=>toast(`بدأت الختمة بحمد الله. ${G.auto.enabled?'سيُنشر الورد الأول في موعده التلقائي، أو انشره الآن.':'يمكنك نشر الورد الأول الآن.'}`);
+function khSame(){const f=G.khRe||1;
+  $('#layer').innerHTML=`<div class="modal"><div class="dlg">
+    <div class="big">إعادة نفس الختمة</div>
+    <div class="sub">تبدأ الختمة من ${khFromTxt(f)}، بنفس الإعدادات، وتبدأ ${khResetTxt()} من الصفر.</div>
+    <button class="btn btn-main" id="ks-ok">ابدأ الختمة</button>
+    <button class="btn btn-ghost" id="ks-no">رجوع</button></div></div>`;
+  $('#ks-no').onclick=()=>{$('#layer').innerHTML=''};
+  $('#ks-ok').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='جارٍ البدء…';
+    const ok=await khRestart(f);$('#layer').innerHTML='';if(ok){scrollTo(0,0);khDoneToast()}}}
+let NK=null;
+function khNew(){NK=null;go('newkh')}
+function newKhView(){const td=G.kind==='tadabbur',a=G.auto;
+  const ready=td?G.tdb.topics.filter(t=>tReady(t.n)):[];
+  if(!NK)NK={from:td?(ready[0]?ready[0].n:1):1,unit:td?Math.min(3,Math.max(1,a.unit||1)):G.unit,hours:(td?a.hours:G.hours)||24,auto:!!a.enabled,time:a.time||'08:00',days:[...(a.days||[0,1,2,3,4,5,6])]};
+  const fromOpts=td?ready.map(t=>`<option value="${t.n}" ${t.n===NK.from?'selected':''}>${AR(t.n)}. ${esc(tName(t))}</option>`).join('')
+    :Array.from({length:240},(_,i)=>i+1).map(r=>`<option value="${r}" ${r===NK.from?'selected':''}>${rubLabel(r)} — ${ref(rubStart(r))}</option>`).join('');
+  const units=td?[1,2,3].map(u=>`<button type="button" data-nkunit="${u}" aria-pressed="${NK.unit===u}">${u===1?'موضوع':u===2?'موضوعان':'٣ موضوعات'}</button>`).join('')
+    :UNITS.map(u=>`<button type="button" data-nkunit="${u.n}" aria-pressed="${NK.unit===u.n}">${u.t}<small>${u.s}</small></button>`).join('');
+  return screenHead('ختمة جديدة')+`<div class="card" id="newkh">
+    <div class="field"><label for="nk-from">${td?'من أي موضوع تبدأ؟':'من أين تبدأ؟'}</label><select id="nk-from">${fromOpts}</select></div>
+    ${td&&!NK.auto?'':`<div class="field"><span class="lbl">${td?'عدد الموضوعات في كل ورد':'مقدار الورد'}</span><div class="opts">${units}</div>${td?'':etaLine(NK.from,NK.unit,NK.auto?NK.days.length:0)}</div>`}
+    <div class="field"><label for="nk-hours">مدة القراءة</label><select id="nk-hours">${[12,24,48,72].map(h=>`<option value="${h}" ${NK.hours===h?'selected':''}>${AR(h)} ساعة</option>`).join('')}</select></div>
+    <div class="switch" style="margin-top:6px"><label for="nk-auto"><b>النشر التلقائي</b><br><span class="sub">ينشر التطبيق الورد بنفسه في موعده</span></label><input type="checkbox" id="nk-auto" ${NK.auto?'checked':''}></div>
+    ${NK.auto?`${timeSel(NK.time)}
+    <div class="field"><span class="lbl">الأيام</span><div class="days">${DAYS.map((d,i)=>`<button type="button" data-nkday="${i}" aria-pressed="${NK.days.includes(i)}" aria-label="${d[1]}" title="${d[1]}">${d[0]}</button>`).join('')}</div></div>`:`<p class="sub" style="margin:6px 0 0">${td?'تختار الموضوعات وتنشر كل ورد بنفسك.':'تنشر كل ورد بنفسك.'}</p>`}
+    <p class="sub" style="margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)">تبدأ ${khResetTxt()} من الصفر، وتبقى الختمات السابقة محسوبة.</p>
+    <button class="btn btn-main" id="nk-go" style="width:100%;margin-top:14px">بدء الختمة الجديدة</button></div>`}
+function bindNewKh(){$('#sback').onclick=back;const td=G.kind==='tadabbur';
+  $('#nk-from').onchange=e=>{NK.from=+e.target.value;render()};
+  document.querySelectorAll('[data-nkunit]').forEach(b=>b.onclick=()=>{NK.unit=+b.dataset.nkunit;render()});
+  $('#nk-hours').onchange=e=>{NK.hours=+e.target.value};
+  $('#nk-auto').onchange=e=>{NK.auto=e.target.checked;render()};
+  ['#au-h','#au-m','#au-ap'].forEach(q=>{const el=$(q);if(el)el.onchange=()=>{NK.time=timeVal()}});
+  document.querySelectorAll('[data-nkday]').forEach(b=>b.onclick=()=>{const d=+b.dataset.nkday;NK.days=NK.days.includes(d)?NK.days.filter(x=>x!==d):[...NK.days,d].sort();render()});
+  $('#nk-go').onclick=async e=>{
+    if(!G.paused){toast('بدأت الختمة التالية بالفعل.');return goHome()}
+    if(NK.auto&&!NK.days.length)return toast('اختر يوماً واحداً على الأقل.');
+    const b=e.currentTarget;b.disabled=true;b.textContent='جارٍ البدء…';
+    const set={auto_enabled:NK.auto,auto_time:NK.time,auto_days:NK.days,auto_unit:NK.unit,auto_hours:NK.hours};
+    if(!td){set.unit=NK.unit;set.hours=NK.hours}
+    const ok=await khRestart(NK.from,set);
+    if(!ok){b.disabled=false;b.textContent='بدء الختمة الجديدة';return}
+    NK=null;goHome();khDoneToast()}}
 function bindLate(){document.querySelectorAll('[data-rq]').forEach(b=>b.onclick=async()=>{const m=G.members.find(x=>x.id===b.dataset.rq);if(!m)return;
   b.disabled=true;b.textContent='جارٍ الإرسال…';
   const {data,error}=await sb.rpc('remind_qada',{p_group:G.id,p_user:m.id});
@@ -794,8 +873,9 @@ function bindAdmin(){bindLate();
   document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{G.unit=+b.dataset.unit;render()});
   document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{comp.mode=r.value;if(r.value==='pick'&&!comp.pick)comp.pick=G.nextRub;render()});
   const pk=$('#pick');if(pk)pk.onchange=()=>{comp.pick=+pk.value;render()};
-  $('#hours').onchange=e=>{G.hours=+e.target.value;render()};
-  $('#publish').onclick=e=>{const btn=e.currentTarget;pubAsk(async()=>{
+  {const hs=$('#hours');if(hs)hs.onchange=e=>{G.hours=+e.target.value;render()}}
+  bindKhDone();
+  if($('#publish'))$('#publish').onclick=e=>{const btn=e.currentTarget;pubAsk(async()=>{
     btn.disabled=true;btn.textContent='جارٍ النشر…';
     const start=comp.mode==='continue'?G.nextRub:(comp.pick||1);
     const w=makeWird(start,G.unit,G.hours,Date.now());
@@ -926,7 +1006,7 @@ function memberView(){
   const bonusLeft=w&&w.bonus&&!isDone?w.at+w.bonus*H-Date.now():0;
   return `
   <div><h2>السلام عليكم يا ${esc(me.name)}</h2></div>
-  ${khatmaCard()}
+  ${khatmaCard()}${khPauseNote()}
   ${w?`<div class="card wird">
     <p class="h"><span>${isDone?'وردك لهذه المرة':'الورد الجديد'} · ${unitName(w.count)}</span><span>${ago(w.at)}</span></p>
     <div class="range">${ref(w.start)} ← ${ref(w.end)}</div>
@@ -1100,9 +1180,9 @@ function tdbAdminView(){
     <button class="btn btn-ghost" id="to-settings">⚙ إعدادات ${G.personal?'ختمتي':'الختمة'}</button>
   </div>
   ${reviewCard()}
-  <div class="card" id="tcomposer">
+  ${G.paused?khDoneBox():`<div class="card" id="tcomposer">
     <h2>نشر ورد جديد</h2>
-    ${G.khatmas>0&&G.nextTopic===Math.min(...T.topics.map(t=>t.n))&&T.wirds&&T.wirds.length?`<p style="margin:6px 0 12px;padding:10px 12px;border-radius:10px;background:var(--gold-soft);border:1px solid var(--gold);font-size:14px;line-height:1.7">🌿 اكتملت الختمة${G.khatmas>1?` رقم ${AR(G.khatmas)}`:''} بحمد الله. الورد القادم من الموضوع الأول، ويمكنك تغييره.</p>`:''}
+    ${!G.ptsFrom&&G.khatmas>0&&G.nextTopic===Math.min(...T.topics.map(t=>t.n))&&T.wirds&&T.wirds.length?`<p style="margin:6px 0 12px;padding:10px 12px;border-radius:10px;background:var(--gold-soft);border:1px solid var(--gold);font-size:14px;line-height:1.7">🌿 اكتملت الختمة${G.khatmas>1?` رقم ${AR(G.khatmas)}`:''} بحمد الله. الورد القادم من الموضوع الأول، ويمكنك تغييره.</p>`:''}
     ${ready.length?`<div class="field"><label for="t-from">من موضوع</label>
       ${tPickBtn('t-from',f)}</div>
     ${f?`<div class="field"><label for="t-to">إلى موضوع</label>
@@ -1114,12 +1194,12 @@ function tdbAdminView(){
     <div class="row" style="margin-top:14px"><button class="btn btn-ghost" id="t-pv">معاينة الورد</button><button class="btn btn-main" id="t-pub">${G.personal?'نشر الورد':`نشر الورد وإشعار ${AR(mem.length)} ${mem.length>2&&mem.length<11?'أعضاء':'عضو'}`}</button></div>`
     :A.owner&&TT(G.nextTopic)&&TT(G.nextTopic).c>0&&!TT(G.nextTopic).ap?`<p class="sub" style="margin:10px 0 0">الموضوع التالي (${AR(G.nextTopic)}) لم يُعتمد بعد. راجعه واعتمده من «مراجعة ورد» أعلاه ليظهر هنا ويُنشر في دوره.</p>`:`<p class="sub" style="margin:10px 0 0">نُشرت كل الموضوعات الجاهزة. تُضاف موضوعات جديدة تباعاً بإذن الله، أو اختر موضوعاً سابقاً لتعيد نشره.</p>`}`
     :'<p class="empty">لا توجد موضوعات جاهزة بعد.</p>'}
-  </div>
+  </div>`}
   ${tIndex(T.topics.map(t=>tRow(t.n,{state:tPublished(t.n)?'ok':'pend',sub:!t.c?'قيد الإعداد':A.owner&&!t.ap&&!tPublished(t.n)?'لم يُعتمد':nCardsT(t.c)})).join(''),`نُشر ${AR(pubCount)} من ${AR(T.topics.length)}`)}`;
 }
 function bindTopicRows(){document.querySelectorAll('[data-topic]').forEach(el=>{const op=()=>openTopic(+el.dataset.topic);el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}});
   const d=$('#tidx');if(d)d.ontoggle=()=>{tIdxOpen=d.open}}
-function bindTdbAdmin(){bindTopicRows();bindSelfRead();bindReviewCard();
+function bindTdbAdmin(){bindTopicRows();bindSelfRead();bindReviewCard();bindKhDone();
   $('#to-settings').onclick=()=>go('settings');{const tiv=$('#to-invite');if(tiv)tiv.onclick=()=>go('settings','invite')}
   const w=tCur();
   const pv=$('#t-prev');if(pv)pv.onclick=()=>{const n=tCanRead()?(tRange(w).find(x=>!tReadBy(w,x,A.mid))||w.f):w.f;openTopic(n)};
@@ -1155,7 +1235,7 @@ function tdbMemberView(){
   const me=G.members.find(m=>m.id===A.mid)||{id:A.mid,name:A.name}, T=G.tdb, w=tCur();
   const pub=T.topics.filter(t=>tPublished(t.n)), readN=pub.filter(t=>tReadAny(t.n,me.id)).length;
   let dl;const all=w?w.to-w.f+1:0, k=w?tCountW(w,me.id):0, done=w&&k===all, nx=w?tRange(w).find(n=>!tReadBy(w,n,me.id)):null;
-  return `<div><h2>السلام عليكم يا ${esc(me.name)}</h2></div>
+  return `<div><h2>السلام عليكم يا ${esc(me.name)}</h2></div>${khPauseNote()}
   ${w?`<div class="card wird">
     <p class="h"><span>${done?'وردك لهذه المرة':'ورد التدبر'}</span><span>${ago(w.at)}</span></p>
     <div class="range trange">${esc(tLabel(w.f,w.to))}</div>
@@ -2585,19 +2665,20 @@ function render(){
   if(VIEW==='notes'){$('#view').innerHTML=err+notesView();bindNotes();return}
   if(VIEW==='owner'&&A.owner){$('#view').innerHTML=err+ownerView();bindOwner();return}
   if(VIEW==='review'&&A.owner&&G&&G.tdb){$('#view').innerHTML=err+reviewView();bindReview();return}
+  if(VIEW==='newkh'&&G&&G.adminId===A.mid){$('#view').innerHTML=err+newKhView();bindNewKh();return}
   if(!G&&GSET){VIEW='home';$('#view').innerHTML=err+gsetView();bindGset();return}
   if(G&&GSET)setGset(null);
   if(PK&&G&&G.personal){const TD=G.kind==='tadabbur';
     if(VIEW==='settings'){$('#view').innerHTML=err+settingsView();bindSettings();return}
     $('#view').innerHTML=err+pkHead()+(TD?tdbAdminView():adminView())+`<div class="card">${feedbackRow()}</div>`;
-    if(TD)bindTdbAdmin();else bindAdmin();toFb();return}
+    if(TD)bindTdbAdmin();else bindAdmin();toFb();khAsk();return}
   if(TABE){VIEW='home';$('#view').innerHTML=err+joinCard()+pushBanner()+tabsBar()+tdbEmptyView()+trashCard()+pkCard()+appCard()+modeCard()+shareCard()+ownerRow()+`<div class="card">${feedbackRow()}</div>`;
     bindTabs();bindTdbEmpty();bindJoinCard();bindPushBanner();bindTrash();bindAppCard();bindModeCard();bindShareCard();bindOwnerRow();toFb();return}
   if(!G||TILE){VIEW='home';$('#view').innerHTML=err+joinCard()+kahfCard()+tabsBar()+noGroupView()+trashCard()+pkCard()+appCard()+modeCard()+shareCard()+ownerRow()+`<div class="card">${feedbackRow()}</div>`;bindOwnerRow();bindJoinCard();bindKahf();bindTabs();bindNoGroup();bindTrash();bindAppCard();toFb();bindShareCard();return}
   if(VIEW==='settings'&&A.role==='admin'){$('#view').innerHTML=err+settingsView();bindSettings();return}
   const TD=G.kind==='tadabbur';
   $('#view').innerHTML=err+joinCard()+pushBanner()+tabsBar()+groupBar()+kahfCard()+(TD?(A.role==='admin'?tdbAdminView():tdbMemberView()):(A.role==='admin'?adminView():memberView()))+pkCard()+trashCard()+appCard()+modeCard()+shareCard()+ownerRow()+`<div class="card">${feedbackRow()}</div>`;bindShareCard();bindOwnerRow();
-  bindJoinCard();bindPushBanner();bindTabs();bindGroupBar();bindKahf();if(TD)A.role==='admin'?bindTdbAdmin():bindTdbMember();else{A.role==='admin'?bindAdmin():bindMember();maybeTour()}bindAppCard();bindModeCard();toFb();
+  bindJoinCard();bindPushBanner();bindTabs();bindGroupBar();bindKahf();if(TD)A.role==='admin'?bindTdbAdmin():bindTdbMember();else{A.role==='admin'?bindAdmin():bindMember();maybeTour()}bindAppCard();bindModeCard();toFb();if(A.role==='admin')khAsk();
 }
 const THEMES=[{k:'auto',i:'◐',t:'تلقائي'},{k:'light',i:'☀',t:'فاتح'},{k:'dark',i:'☾',t:'داكن'}];
 let theme='auto';try{theme=localStorage.getItem('khatma-theme')||'auto'}catch(e){}

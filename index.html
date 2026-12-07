@@ -190,6 +190,51 @@ select,input[type=text]{width:100%;background:var(--bg);border:1px solid var(--l
 .pg{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
 .mark{display:block;text-align:center;font-family:var(--f-ui);font-size:12px;color:var(--lapis);background:var(--lapis-soft);border-radius:99px;margin:6px auto;padding:2px 12px;width:fit-content;line-height:1.8}
 
+.hub{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 16px;font:inherit;color:var(--ink);cursor:pointer}
+.hub .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:var(--lapis-soft);flex:none}
+.hub.td .ic{background:var(--gold-soft)}
+.hub .ht{flex:1;min-width:0}.hub b{font-size:18px}.hub .sub{display:block;font-size:13px;margin-top:2px}
+.hub .go{color:var(--muted);font-size:22px}
+.hbadge{display:inline-block;background:var(--gold);color:#fff;border-radius:999px;font-size:12px;padding:1px 9px;margin-inline-start:6px;vertical-align:middle;font-weight:500}
+.glist{list-style:none;margin:0;padding:0}
+.glist li+li{border-top:1px solid var(--line)}
+.grow-btn{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;font:inherit;color:var(--ink);text-align:start;padding:14px 2px;cursor:pointer}
+.grow-btn .gt{flex:1;min-width:0}.grow-btn .name{font-weight:500}
+.grow-btn .mini{height:6px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:8px}.grow-btn .mini i{display:block;height:100%;background:var(--gold);border-radius:6px}
+.grow-btn .gs{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.grow-btn .gs small{font-size:11.5px;color:var(--muted)}.grow-btn .gs small.late{color:var(--warn)}
+.ghead .back{font-size:15px}
+.ghr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ghr .btn{padding:6px 12px;font-size:13px}
+.pkhead-set{margin-inline-start:auto}
+#bnav{position:fixed;inset:auto 0 0 0;z-index:15;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+#bnav[hidden]{display:none}
+#bnav button{flex:1;max-width:160px;background:none;border:0;font:inherit;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer;position:relative}
+#bnav button .bi{font-size:21px;line-height:1.2;filter:grayscale(1);opacity:.75}
+#bnav button[aria-current="page"]{color:var(--lapis);font-weight:600}#bnav button[aria-current="page"] .bi{filter:none;opacity:1}
+#bnav .badge{top:0;inset-inline-end:calc(50% - 22px)}
+body.hasnav main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body.hasnav .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
+.today .trow{display:flex;align-items:center;gap:10px;padding:12px 0}.today .trow+.trow{border-top:1px solid var(--line)}
+.today .trow .tt{flex:1;min-width:0}.today .trow .tt b{display:block;font-size:15.5px}.today .trow .tt .sub{font-size:13px}
+.today .trow .btn{flex:none;padding:9px 14px;font-size:14px}
+.today .late{color:var(--warn)}
+.alerts li{list-style:none}.alerts ul{margin:0;padding:0}
+.arow{display:flex;gap:10px;align-items:flex-start;width:100%;background:none;border:0;font:inherit;color:var(--ink);text-align:start;padding:10px 0;cursor:pointer;line-height:1.7}
+.alerts li+li .arow{border-top:1px solid var(--line)}.arow .ai{flex:none}.arow .go{margin-inline-start:auto;color:var(--muted)}
+.mestats .stats{margin-top:4px}.mestats .best{font-size:12.5px;margin:8px 0 0;text-align:center}
+.onb{display:flex;flex-direction:column;gap:10px}.onb .obtn{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit;color:var(--ink);cursor:pointer}
+.onb .obtn b{display:block}.onb .obtn .sub{font-size:13px}.onb .obtn .oi{font-size:24px;flex:none}
+.gtabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4}
+.gtabs button{flex:1;background:none;border:0;border-radius:10px;padding:9px 4px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer}
+.gtabs button[aria-selected="true"]{background:var(--lapis);color:#fff;font-weight:600}
+.gtabs .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-inline-start:4px;vertical-align:middle}
+.gtp{display:flex;flex-direction:column;gap:16px}.gtp:not(.on){display:none}
+.dayah{border-color:var(--gold)}.dayah .h{align-items:center}
+.dayah .dx{border:0;background:var(--bg);border-radius:50%;width:30px;height:30px;font-size:14px;color:var(--muted);cursor:pointer;flex:none}
+.dayah .dq{font-family:var(--f-hafs);font-size:24px;line-height:2.1;margin:2px 0 8px;text-align:center;color:var(--ink)}
+.dayah .dk{background:var(--gold-soft);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.85}.dayah .dk b{color:var(--gold);display:block;font-size:13px}
+.tbub #t-next{white-space:nowrap}.tbub .tcount{font-size:13px}
+.acclinks{display:flex;flex-direction:column;align-items:center;gap:14px}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:50%;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);
   padding:10px 18px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.2);transition:opacity .25s}
 .modal{position:fixed;inset:0;z-index:30;background:var(--shade);display:grid;place-items:center;padding:20px}
@@ -492,7 +537,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script>
 (function(){
 const NEXTU=['almoazen401@gmail.com'];
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-04c'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-07b'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -542,8 +587,8 @@ async function load(){
   PKS=st.pk||[];PKON=!!st.pk_on;
   if(!getMode())setMode(st.mode);
   A={u:st.profile.email,name:st.profile.name,role:st.mode,mid:me.id,owner:!!st.owner};
-  if(NEXTU.includes(String(A.u||'').toLowerCase())&&!location.pathname.startsWith('/next')){location.replace('/next/'+location.search+location.hash);return}
-  GROUPS=st.groups||[];TRASH=st.trash||[];TDB_CAN=!!st.tdb_create;
+  if(!NEXTU.includes(String(A.u||'').toLowerCase())&&location.pathname.startsWith('/next')){location.replace('/'+location.search+location.hash);return}
+  GROUPS=st.groups||[];GSUM=st.gsum||[];ME=st.me||null;TRASH=st.trash||[];TDB_CAN=!!st.tdb_create;
   if(!PK&&!tabAvail(getTab()))setTab(getTab()==='tilawa'?'tadabbur':'tilawa');
   // مجموعة من النوع الآخر طُلبت صراحة (انضمام/اختيار): انتقل لتبويبها
   if(!PK&&st.group&&st.group.personal){setSelGroup('');return load()}
@@ -571,7 +616,7 @@ async function load(){
   applyQueue();
 }
 async function refresh(){
-  try{await flushQueue();await load();netErr='';OFF=null;lastLoadAt=Date.now();saveCache();if(A)markTrusted(A.u);resolvePJ();setTimeout(prefetchWird,2500);syncTz();if(fromPush)setTimeout(pushJump,0)}
+  try{await flushQueue();await load();if(BOOTG&&A){BOOTG=false;if(VIEW==='hub'&&G&&!PK&&!R&&!TR){loading=false;navTo('home')}}netErr='';OFF=null;lastLoadAt=Date.now();saveCache();if(A)markTrusted(A.u);resolvePJ();setTimeout(prefetchWird,2500);syncTz();if(fromPush)setTimeout(pushJump,0)}
   catch(e){console.error(e);if(navigator.onLine&&!isNetErr(e))reportError('refresh: '+(e&&e.message||e));if(restoreCache())netErr='';else netErr='تعذّر تحميل البيانات. تأكد من الإنترنت ثم حدّث الصفحة.'}
   loading=false;render();
 }
@@ -607,20 +652,32 @@ function toast(msg){const el=document.createElement('div');el.className='toast';
 const initials=n=>esc(n.trim().charAt(0));
 
 /* ---------- SCREENS & NAVIGATION ---------- */
-let comp={mode:'continue',pick:null}, VIEW='home', NOTES=[], showNotes=false, delOpen=false;
+let GSUM=[], ME=null, OBJ=false, NAVP=null, BOOTG=false, comp={mode:'continue',pick:null}, VIEW='home', NOTES=[], showNotes=false, delOpen=false;
 const allDone=w=>!!w&&G.members.length>0&&G.members.every(m=>w.done[m.id]);
 const unreadCount=()=>NOTES.filter(n=>!n.read).length;
 // التنقل: زر الرجوع في الموبايل يرجع للشاشة السابقة
 function go(v,anchor){VIEW=v;const n=((history.state&&history.state.n)||0)+1;history.pushState({k:v,n},'');render();
   if(anchor){const a=$('#'+anchor);if(a)a.scrollIntoView({block:'start'})}else scrollTo(0,0)}
-function back(){if(history.state&&history.state.n)history.back();else{if(R){$('#layer').innerHTML='';R=null;readerClosed()}if(TR)closeTR();VIEW='home';delOpen=false;render();scrollTo(0,0)}}
-function goHome(){const n=(history.state&&history.state.n)||0;if(n>0)history.go(-n);else{if(R){$('#layer').innerHTML='';R=null;readerClosed()}if(TR)closeTR();VIEW='home';delOpen=false;render();scrollTo(0,0)}}
+function back(){if(history.state&&history.state.n)history.back();else{if(R){$('#layer').innerHTML='';R=null;readerClosed()}if(TR)closeTR();VIEW='hub';delOpen=false;render();scrollTo(0,0)}}
+// الشاشات: الرئيسية (n=0) ← قائمة المجموعات (n=1) ← شاشة المجموعة (n=2) ← الشاشات الفرعية
+const NAVL={hub:0,glist:1,home:2}, NAVO=['hub','glist','home'];
+const VALIDV=new Set(['notes','settings','feedback','owner','review','newkh','hub','glist','home','account']);
+const vOf=k=>VALIDV.has(k)?k:(k==='read'||k==='tread'||k==='tfull'||k==='pk')?'home':'hub';
+const curN=()=>(history.state&&history.state.n)||0;
+function navTo(v){if(R){$('#layer').innerHTML='';R=null;readerClosed()}if(TR)closeTR();
+  const L=NAVL[v],n=curN();if(n>L){NAVP=v;history.go(L-n);return}
+  try{history.replaceState({k:NAVO[n]||v,n},'');for(let i=n+1;i<=L;i++)history.pushState({k:NAVO[i],n:i},'')}catch(e){}
+  VIEW=v;delOpen=false;render();scrollTo(0,0)}
+function goHome(){navTo('home')}
+async function navHub(){const p=!!PK;if(p){PK=null;comp={mode:'continue',pick:null};tdbComp=null;loading=true}navTo('hub');if(p){await refresh();scrollTo(0,0)}}
 window.addEventListener('popstate',e=>{const k=e.state&&e.state.k;
+  if(NAVP){const v=NAVP;NAVP=null;if(R){$('#layer').innerHTML='';R=null;readerClosed()}if(TR)closeTR();try{history.replaceState({k:v,n:curN()},'')}catch(x){}VIEW=v;delOpen=false;render();scrollTo(0,0);return}
   if(TR&&TFULL&&k==='tread'){TFULL=false;TR.fullH=false;drawTR();return}
   if(TR&&k==='tfull')return;
   if(R&&k!=='read'){$('#layer').innerHTML='';R=null;readerClosed()}
-  if(TR&&k!=='tread'){closeTR();if(k!=='read'){VIEW=(k==='notes'||k==='settings'||k==='feedback'||k==='owner'||k==='review'||k==='newkh')?k:'home';render();return}}
-  VIEW=(k==='notes'||k==='settings'||k==='feedback'||k==='owner'||k==='review'||k==='newkh')?k:'home';if(VIEW!=='settings')delOpen=false;render();if(k!=='read')scrollTo(0,0)});
+  if(PK&&(k==='hub'||k==='glist'||!k)){if(TR)closeTR();PK=null;comp={mode:'continue',pick:null};tdbComp=null;VIEW=vOf(k);loading=true;render();refresh().then(()=>scrollTo(0,0));return}
+  if(TR&&k!=='tread'){closeTR();if(k!=='read'){VIEW=vOf(k);render();return}}
+  VIEW=vOf(k);if(VIEW!=='settings')delOpen=false;render();if(k!=='read')scrollTo(0,0)});
 const screenHead=t=>`<div class="shead"><button class="back" id="sback" type="button">› رجوع</button><h2>${t}</h2></div>`;
 
 /* ---- تقدّم الختمة الجماعي ---- */
@@ -709,7 +766,7 @@ function adminView(){
   const pv=makeWird(startRub,G.unit,G.hours,Date.now());
   const ayahs=pv.end-pv.start+1, pages=pv.p2-pv.p1+1;
   const rubOpts=Array.from({length:240},(_,i)=>i+1).map(r=>`<option value="${r}" ${r===startRub?'selected':''}>${rubLabel(r)} — ${ref(rubStart(r))}</option>`).join('');
-  return khatmaCard()+(w?`
+  return '<!--gt:wird-->'+khatmaCard()+(w?`
   <div class="card wird">
     <p class="h"><span>الورد الحالي · ${unitName(w.count)}</span><span>${ago(w.at)}</span></p>
     <div class="range">${ref(w.start)} ← ${ref(w.end)}</div>
@@ -724,7 +781,7 @@ function adminView(){
     ${cancelOpen?'':'<button class="back cancel-link" id="cw-open">نُشر بالخطأ؟ إلغاء هذا الورد</button>'}
   </div>
   ${selfCard()}
-  ${selfReads()?qadaCard({id:A.mid}):''}
+  ${selfReads()?qadaCard({id:A.mid}):''}<!--gt:admin-->
   <div class="card${G.personal?' pk-hide':''}">
     <p class="h"><span>متابعة الورد الحالي</span>
       <button class="btn btn-ghost" id="remind" style="padding:6px 12px;font-size:13px" ${pend.length?'':'disabled'}>تذكير المتأخرين (${AR(pend.length)})</button></p>
@@ -738,7 +795,7 @@ function adminView(){
     <p class="h"><span>مرحباً بك في ${esc(G.group)}</span></p>
     <div class="range">${G.personal?'ابدأ أول وِرد لك':'ابدأ أول ورد للمجموعة'}</div>
     <div class="meta"><span>${G.personal?'اختر المقدار من الأسفل واضغط نشر.':'اختر المقدار من الأسفل واضغط نشر، وسيصل إشعار لكل الأعضاء.'}</span></div>
-  </div>${selfCard()}`)+`
+  </div>${selfCard()}`)+`<!--gt:admin-->
   <div class="actions">
     ${G.personal?'':'<button class="btn btn-ghost" id="to-invite">دعوة الأعضاء</button>'}
     <button class="btn btn-ghost" id="to-settings">⚙ إعدادات ${G.personal?'ختمتي':'المجموعة'}</button>
@@ -767,6 +824,55 @@ function adminView(){
 /* ---- اكتمال الختمة: إعادة نفس الختمة أو بدء ختمة جديدة ---- */
 const khFromTxt=f=>G.kind==='tadabbur'?(TT(f)?`الموضوع ${AR(f)}. ${esc(tName(TT(f)))}`:`الموضوع ${AR(f)}`):`${rubLabel(f)} — ${ref(rubStart(f))}`;
 const khResetTxt=()=>G.personal?'الإحصائيات':'النقاط والترتيب والإحصائيات';
+/* ---- مشاركة إتمام الختمة: رسالة مرة واحدة لكل ختمة، وصورة مربعة تُرسم على الجهاز ---- */
+function kDoneInfo(){if(!G||!A)return null;const td=G.kind==='tadabbur';
+  if(!td){const c=cur();if(!c||c.endRub<240||!(A.role==='member'||selfReads()))return null;const mk=myKh(A.mid);if(!mk.complete)return null;
+    const seg=khSeg(),t=Math.max(0,...mk.asg.map(w=>w.done[A.mid]||0));if(!t||Date.now()-t>3*864e5)return null;
+    const pts=seg.reduce((a,w)=>a+(w.done[A.mid]?ptsW(w,w.done[A.mid]):0),0);
+    return {td,key:G.id+'-'+G.khatmas,num:G.khatmas,days:Math.max(1,Math.ceil((Date.now()-(seg[0]?seg[0].at:c.at))/864e5)),n:mk.asg.length,nl:'الأوراد',pts,full:khFrom()===1}}
+  const T=G.tdb,w=tCur();if(!T||!w||!tCanRead())return null;const mx=Math.max(0,...T.topics.filter(t=>t.c>0).map(t=>t.n));
+  if(w.to<mx)return null;
+  let j=-1;for(let k=T.wirds.length-2;k>=0;k--)if(T.wirds[k].to>=mx){j=k;break}const seg=T.wirds.slice(j+1),seen=new Set(),all=new Set();let pts=0,lt=0;
+  seg.forEach(x=>tRange(x).forEach(n=>{all.add(n);const t=x.rd[n]&&x.rd[n][A.mid];if(t){lt=Math.max(lt,t);if(!seen.has(n)){seen.add(n);pts+=tPtsR(x,t)}}}));
+  if(seen.size<all.size||!lt||Date.now()-lt>3*864e5)return null;
+  return {td,key:G.id+'-'+G.khatmas,num:G.khatmas,days:Math.max(1,Math.ceil((Date.now()-(seg[0]?seg[0].at:w.at))/864e5)),n:seen.size,nl:'الموضوعات',pts,full:seg.length&&seg[0].f===Math.min(...T.topics.map(t=>t.n))}}
+const kNum=(n,one,two,few,many)=>n===1?one:n===2?two:n<=10?`${AR(n)} ${few}`:`${AR(n)} ${many}`;
+function kShareAsk(){const k=kDoneInfo();if(!k||R||TR||$('#layer').innerHTML.trim())return;const key='khatma-ksh-'+k.key+'-'+A.mid;if(lsGet(key))return;lsSet(key,'1');
+  $('#layer').innerHTML=`<div class="modal"><div class="dlg">
+    <div class="big" style="color:var(--ok)">🌿 تقبّل الله، لقد أتممت الختمة</div>
+    <div class="sub">${k.td?'ختمة التدبر':'الختمة'} رقم ${AR(k.num)}${G.personal?'':` في «${esc(G.group)}»`}</div>
+    <div class="stats"><div class="stat"><b class="num">${AR(k.n)}</b><span>${k.nl}</span></div>${G.showPoints||G.personal?`<div class="stat"><b class="num">${AR(k.pts)}</b><span>النقاط</span></div>`:''}</div>
+    <div class="q" style="font-family:var(--f-quran);color:var(--gold);font-size:18px">${DUA.split('،')[0]}</div>
+    <div class="field" style="margin:0;text-align:start"><label for="ks-name">الاسم على صورة المشاركة (اختياري)</label><input type="text" id="ks-name" maxlength="40" value="${esc(A.name)}"></div>
+    <button class="btn btn-main" id="ks-share">📤 شارك إتمام الختمة</button>
+    <button class="btn btn-ghost" id="ks-later">لاحقاً</button></div></div>`;
+  $('#ks-later').onclick=()=>{$('#layer').innerHTML=''};
+  $('#ks-share').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='جارٍ تجهيز الصورة…';
+    await shareKCert({...k,name:($('#ks-name').value||'').trim()});b.disabled=false;b.textContent='📤 شارك إتمام الختمة'}}
+async function shareKCert(k){try{
+  try{await Promise.race([Promise.all(['700 80px "Aref Ruqaa"','600 54px "Readex Pro"','34px "Readex Pro"','38px "Amiri Quran"','40px "Honorifics"'].map(f=>document.fonts.load(f,'ختمة القرآن'))),new Promise(r=>setTimeout(r,2000))])}catch(e){}
+  const W=1080,cv=document.createElement('canvas'),ctx=cv.getContext('2d');cv.width=W;cv.height=W;
+  const g=ctx.createLinearGradient(0,0,W*.6,W);g.addColorStop(0,'#1c4f7c');g.addColorStop(1,'#13324f');ctx.fillStyle=g;ctx.fillRect(0,0,W,W);
+  const GOLD='#d6b462';ctx.strokeStyle=GOLD;ctx.lineWidth=5;ctx.beginPath();(ctx.roundRect?ctx.roundRect(52,52,W-104,W-104,36):ctx.rect(52,52,W-104,W-104));ctx.stroke();
+  ctx.direction='rtl';ctx.textAlign='center';const T=(f,c,t,y)=>{ctx.font=f;ctx.fillStyle=c;ctx.fillText(t,W/2,y)};
+  const UI='"Honorifics","Readex Pro","Hafs UI",Tahoma,sans-serif';
+  T('700 84px "Aref Ruqaa","Amiri",serif',GOLD,'ختمة',190);T('32px '+UI,'rgba(255,255,255,.85)','تطبيق ختمة القرآن الكريم',250);
+  const head=k.td?'أتممتُ ختمة التدبر':k.full?'أتممتُ ختمة القرآن الكريم':'أتممتُ ختمتي من القرآن الكريم';
+  T('600 60px '+UI,'#fff',head,370);T('600 60px '+UI,'#fff','بحمد الله',450);
+  let y=540;if(k.name){ctx.font='44px '+UI;const w=Math.min(W-240,ctx.measureText(k.name).width+90);ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();(ctx.roundRect?ctx.roundRect((W-w)/2,y-58,w,88,22):ctx.rect((W-w)/2,y-58,w,88));ctx.fill();T('44px '+UI,'#fff',k.name,y);y+=110}else y+=30;
+  let hj='';try{hj=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}catch(e){}
+  const chips=[`${k.td?'ختمة التدبر':'الختمة'} رقم ${AR(k.num)}`,hj].filter(Boolean);
+  ctx.font='32px '+UI;const cw=chips.map(c=>ctx.measureText(c).width+50),tot=cw.reduce((a,b)=>a+b,0)+(chips.length-1)*20;let x=(W+tot)/2;
+  chips.forEach((c,i)=>{const w=cw[i];ctx.strokeStyle='rgba(214,180,98,.7)';ctx.lineWidth=2;ctx.beginPath();(ctx.roundRect?ctx.roundRect(x-w,y-48,w,70,18):ctx.rect(x-w,y-48,w,70));ctx.stroke();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(c,x-w/2,y);x-=w+20});
+  T('40px "Honorifics","Amiri Quran","Amiri",serif',GOLD,'اللَّهُمَّ ارْحَمْنَا بِالقُرْآنِ، وَاجْعَلْهُ لَنَا إِمَامًا وَنُورًا',880);
+  ctx.direction='ltr';T('30px "Readex Pro",Tahoma,sans-serif','rgba(255,255,255,.85)','khatma-opal.vercel.app',950);
+  const blob=await new Promise(res=>cv.toBlob(res,'image/png'));if(!blob)throw new Error('canvas');
+  const file=new File([blob],'khatma-done.png',{type:'image/png'}),url='https://khatma-opal.vercel.app';
+  const text=`🌿 ${head} بحمد الله مع تطبيق «ختمة».\nاقرأ وِردك اليومي وتابع ختمتك مع أهلك وأصحابك:\n${url}`;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text})}catch(e){if(!e||e.name!=='AbortError')throw e}}
+  else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='khatma-done.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    try{await navigator.clipboard.writeText(text)}catch(e){}toast('حُفظت الصورة على جهازك، ونُسخ النص لتلصقه مع الصورة.')}}
+  catch(e){console.error(e);toast('تعذّر تجهيز الصورة. حاول مرة أخرى.')}}
 function khPauseNote(){return G.paused?`<div class="card"><p style="margin:0;font-size:15px;line-height:1.8">🌿 تقبّل الله، لقد أتممت الختمة. الورد القادم يصلك حين يبدأ المشرف الختمة التالية بإذن الله.</p></div>`:''}
 function khDoneBox(){const td=G.kind==='tadabbur';
   return `<div class="card khdone" id="${td?'tcomposer':'composer'}">
@@ -1006,8 +1112,7 @@ function memberView(){
   const w=cur(), isDone=!!(w&&w.done[me.id]);
   const board=[...G.members].sort((a,b)=>pointsFor(b.id)-pointsFor(a.id));
   const bonusLeft=w&&w.bonus&&!isDone?w.at+w.bonus*H-Date.now():0;
-  return `
-  <div><h2>السلام عليكم يا ${esc(me.name)}</h2></div>
+  return `<!--gt:wird-->
   ${khatmaCard()}${khPauseNote()}
   ${w?`<div class="card wird">
     <p class="h"><span>${isDone?'وردك لهذه المرة':'الورد الجديد'} · ${unitName(w.count)}</span><span>${ago(w.at)}</span></p>
@@ -1025,10 +1130,12 @@ function memberView(){
       <div class="stat"><b class="num">${AR(commit(me.id))}٪</b><span>التزام</span></div>
     </div></div>
 
+<!--gt:rank-->
   ${G.showBoard&&G.showPoints?`<div class="card"><p class="h"><span>ترتيب المجموعة</span></p><ul class="list">${board.map((m,i)=>`<li><span class="av">${AR(i+1)}</span>
     <span class="grow name">${esc(m.name)}${m.id===me.id?' <span class="sub">(أنت)</span>':''}${G.adminId===m.id&&m.id!==me.id?' <span class="tag">المشرف</span>':''}</span><span class="pts num">${AR(pointsFor(m.id))}</span></li>`).join('')}</ul></div>`:''}
 
-  ${qadaCard(me)}
+<!--gt:wird-->
+  ${qadaCard(me)}<!--gt:prev-->
   <div class="card"><p class="h"><span>الأوراد السابقة</span></p><ul class="list">${wirdsFor(me.id).filter(x=>x!==cur()).reverse().slice(0,5).map(x=>`<li>
     <span class="grow"><span class="name">${ref(x.start)} ← ${ref(x.end)}</span><br><span class="sub">${ago(x.at)}</span></span>
     <span class="chip ${x.done[me.id]?'ok':'wait'}">${x.done[me.id]?'تم ✓':'فاتني'}</span></li>`).join('')||'<li class="empty">لا يوجد</li>'}</ul></div>
@@ -1094,7 +1201,7 @@ function tdbEmptyView(){
 function bindTdbEmpty(){const b=$('#tdb-mk');if(!b)return;b.onclick=async()=>{const v=$('#tdb-name').value.trim();if(!v){$('#tdb-name').focus();return toast('اكتب اسماً للختمة.')}
   b.disabled=true;const {data,error}=await sb.rpc('create_group',{p_name:v,p_kind:'tadabbur'});
   if(error){b.disabled=false;return toast(/too many groups/i.test(error.message)?'وصلت للحد الأقصى (٢٠ مجموعة).':errMsg(error))}
-  setSelGroup(data);tdbComp=null;await refresh();scrollTo(0,0);toast(G?`بدأت «${G.group}». كود الدعوة: ${G.code}`:'بدأت ختمة التدبر')}}
+  setSelGroup(data);tdbComp=null;await refresh();if(VIEW!=='home'&&G)navTo('home');scrollTo(0,0);toast(G?`بدأت «${G.group}». كود الدعوة: ${G.code}`:'بدأت ختمة التدبر')}}
 
 function tRow(n,{state,click=true,sub}={}){const t=TT(n);if(!t)return '';
   return `<li ${click&&t.c?`data-topic="${n}" tabindex="0" role="button"`:''} class="trow ${t.c?'':'off'}">
@@ -1157,7 +1264,7 @@ function tdbAdminView(){
   if(!tdbComp){const f=tReady(G.nextTopic)?G.nextTopic:null;tdbComp={f,to:f,h:24}}
   const ready=T.topics.filter(t=>t.c>0), f=tdbComp.f, to=f?Math.min(Math.max(tdbComp.to||f,f),tLastReady(f)):null;
   const pubCount=T.topics.filter(t=>tPublished(t.n)).length;
-  return (w?`<div class="card wird">
+  return '<!--gt:wird-->'+(w?`<div class="card wird">
     <p class="h"><span>ورد التدبر الحالي</span><span>${ago(w.at)}</span></p>
     <div class="range trange">${esc(tLabel(w.f,w.to))}</div>
     <div class="meta"><span>${nTopics(all)} · ${nCardsT(tCardsIn(w.f,w.to))}</span></div>
@@ -1167,7 +1274,7 @@ function tdbAdminView(){
     <div class="row" style="margin-top:14px"><button class="btn btn-light" id="t-prev">${tCanRead()?(tDoneW(w,A.mid)?'إعادة القراءة':'ابدأ القراءة'):'معاينة البطاقات'}</button></div>
     ${tCancel?'':'<button class="back cancel-link" id="tcw-open">نُشر بالخطأ؟ إلغاء هذا الورد</button>'}
   </div>
-  <div class="card${G.personal?' pk-hide':''}">
+  <!--gt:admin-->${reviewCard()}<div class="card${G.personal?' pk-hide':''}">
     <p class="h"><span>متابعة الورد الحالي</span>
       <button class="btn btn-ghost" id="t-remind" style="padding:6px 12px;font-size:13px" ${pend.length?'':'disabled'}>تذكير من لم يُتمّ (${AR(pend.length)})</button></p>
     ${mem.length?'':'<p class="empty">لا يوجد أعضاء بعد. ادعُهم برابط الختمة.</p>'}
@@ -1176,12 +1283,13 @@ function tdbAdminView(){
       <span class="chip ${k===all?'ok':'wait'}">${k===all?'أتمّ ✓':k?`قرأ ${AR(k)} من ${AR(all)}`:'لم يقرأ'}</span></li>`}).join('')}</ul>
   </div>`:`<div class="card wird"><p class="h"><span>مرحباً بك في ${esc(G.group)}</span></p>
     <div class="range trange">${G.personal?'ابدأ أول وِرد لك':'ابدأ أول ورد للختمة'}</div>
-    <div class="meta"><span>${G.personal?'اختر الموضوعات من الأسفل واضغط نشر.':'اختر الموضوعات من الأسفل واضغط نشر، وسيصل إشعار لكل الأعضاء.'}</span></div></div>`)+selfCard()+`
+    <div class="meta"><span>${G.personal?'اختر الموضوعات من الأسفل واضغط نشر.':'اختر الموضوعات من الأسفل واضغط نشر، وسيصل إشعار لكل الأعضاء.'}</span></div></div>`)+'<!--gt:wird-->'+selfCard()+`
+<!--gt:admin-->
   <div class="actions">
     ${G.personal?'':'<button class="btn btn-ghost" id="to-invite">دعوة الأعضاء</button>'}
     <button class="btn btn-ghost" id="to-settings">⚙ إعدادات ${G.personal?'ختمتي':'الختمة'}</button>
   </div>
-  ${reviewCard()}
+  ${w?'':reviewCard()}
   ${G.paused?khDoneBox():`<div class="card" id="tcomposer">
     <h2>نشر ورد جديد</h2>
     ${!G.ptsFrom&&G.khatmas>0&&G.nextTopic===Math.min(...T.topics.map(t=>t.n))&&T.wirds&&T.wirds.length?`<p style="margin:6px 0 12px;padding:10px 12px;border-radius:10px;background:var(--gold-soft);border:1px solid var(--gold);font-size:14px;line-height:1.7">🌿 اكتملت الختمة${G.khatmas>1?` رقم ${AR(G.khatmas)}`:''} بحمد الله. الورد القادم من الموضوع الأول، ويمكنك تغييره.</p>`:''}
@@ -1196,7 +1304,7 @@ function tdbAdminView(){
     <div class="row" style="margin-top:14px"><button class="btn btn-ghost" id="t-pv">معاينة الورد</button><button class="btn btn-main" id="t-pub">${G.personal?'نشر الورد':`نشر الورد وإشعار ${AR(mem.length)} ${mem.length>2&&mem.length<11?'أعضاء':'عضو'}`}</button></div>`
     :A.owner&&TT(G.nextTopic)&&TT(G.nextTopic).c>0&&!TT(G.nextTopic).ap?`<p class="sub" style="margin:10px 0 0">الموضوع التالي (${AR(G.nextTopic)}) لم يُعتمد بعد. راجعه واعتمده من «مراجعة ورد» أعلاه ليظهر هنا ويُنشر في دوره.</p>`:`<p class="sub" style="margin:10px 0 0">نُشرت كل الموضوعات الجاهزة. تُضاف موضوعات جديدة تباعاً بإذن الله، أو اختر موضوعاً سابقاً لتعيد نشره.</p>`}`
     :'<p class="empty">لا توجد موضوعات جاهزة بعد.</p>'}
-  </div>`}
+  </div>`}<!--gt:topics-->
   ${tIndex(T.topics.map(t=>tRow(t.n,{state:tPublished(t.n)?'ok':'pend',sub:!t.c?'قيد الإعداد':A.owner&&!t.ap&&!tPublished(t.n)?'لم يُعتمد':nCardsT(t.c)})).join(''),`نُشر ${AR(pubCount)} من ${AR(T.topics.length)}`)}`;
 }
 function bindTopicRows(){document.querySelectorAll('[data-topic]').forEach(el=>{const op=()=>openTopic(+el.dataset.topic);el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}});
@@ -1237,7 +1345,7 @@ function tdbMemberView(){
   const me=G.members.find(m=>m.id===A.mid)||{id:A.mid,name:A.name}, T=G.tdb, w=tCur();
   const pub=T.topics.filter(t=>tPublished(t.n)), readN=pub.filter(t=>tReadAny(t.n,me.id)).length;
   let dl;const all=w?w.to-w.f+1:0, k=w?tCountW(w,me.id):0, done=w&&k===all, nx=w?tRange(w).find(n=>!tReadBy(w,n,me.id)):null;
-  return `<div><h2>السلام عليكم يا ${esc(me.name)}</h2></div>${khPauseNote()}
+  return `<!--gt:wird-->${khPauseNote()}
   ${w?`<div class="card wird">
     <p class="h"><span>${done?'وردك لهذه المرة':'ورد التدبر'}</span><span>${ago(w.at)}</span></p>
     <div class="range trange">${esc(tLabel(w.f,w.to))}</div>
@@ -1250,8 +1358,10 @@ function tdbMemberView(){
   ${G.showPoints?`<div class="card"><p class="h"><span>إنجازك</span></p><div class="stats">
     <div class="stat"><b class="num">${AR(tPoints(me.id))}</b><span>نقطة</span></div>
     <div class="stat"><b class="num">${AR(readN)}</b><span>موضوع مقروء</span></div></div></div>`:''}
+<!--gt:rank-->
   ${G.showBoard&&G.showPoints?`<div class="card"><p class="h"><span>ترتيب الختمة</span></p><ul class="list">${[...G.members].sort((a,b)=>tPoints(b.id)-tPoints(a.id)).map((m,i)=>`<li><span class="av">${AR(i+1)}</span>
     <span class="grow name">${esc(m.name)}${m.id===me.id?' <span class="sub">(أنت)</span>':''}${G.adminId===m.id&&m.id!==me.id?' <span class="tag">المشرف</span>':''}</span><span class="pts num">${AR(tPoints(m.id))}</span></li>`).join('')}</ul></div>`:''}
+<!--gt:topics-->
   ${pub.length?tIndex(pub.map(t=>tRow(t.n,{state:tReadAny(t.n,me.id)?'ok':'pend'})).join(''),`قرأت ${AR(readN)} من ${AR(pub.length)}`):''}
   ${leaving?`<div class="card">${confirmRow(`الخروج من «${esc(G.group)}»؟ لن يصلك وردها بعد ذلك، ويمكنك العودة بكود الختمة.`,'lv-ok','خروج من الختمة','lv-no')}</div>`
     :'<button class="back danger" id="leave" style="align-self:center">الخروج من هذه الختمة</button>'}`;
@@ -2001,7 +2111,7 @@ function bindJoinCard(){
     if(error){yes.disabled=false;yes.textContent='انضمام';return toast(errMsg(error))}
     if(!data){PJ.bad=true;return render()}
     const name=PJ.name;clearPJ();setMode('member');setSelGroup(data);comp={mode:'continue',pick:null};showNotes=false;gAdd=false;
-    loading=true;render();await refresh();scrollTo(0,0);toast(`انضممت إلى «${name||G.group}»`)};
+    loading=true;render();await refresh();if(G&&VIEW!=='home')navTo('home');scrollTo(0,0);toast(`انضممت إلى «${name||G.group}»`)};
 }
 let editName=false;
 // المجموعات المحذوفة: تُستعاد خلال ٧ أيام
@@ -2024,7 +2134,7 @@ function modeCard(){const adm=A.role==='admin';
     :`<div class="row" style="margin-bottom:12px"><span class="grow">الاسم: <b>${esc(A.name)}</b></span><button class="btn btn-ghost sm" id="nm-edit">تعديل الاسم</button></div>`}
     <div class="row"><span class="grow sub">أنت الآن في <b style="color:var(--ink)">وضع ${adm?'المشرف':'العضو'}</b>. نفس حسابك يعمل كمشرف وكعضو.</span>
     <button class="btn btn-ghost sm" id="swmode">التبديل لوضع ${adm?'العضو':'المشرف'}</button></div>
-    ${adm?'':'<div class="row" style="margin-top:12px"><span class="grow sub">شرح سريع لاستخدام التطبيق</span><button class="btn btn-ghost sm" id="tour-m">إعادة الجولة التعريفية</button></div>'}</div>`}
+    <div class="row" style="margin-top:12px"><span class="grow sub">شرح سريع لاستخدام التطبيق</span><button class="btn btn-ghost sm" id="tour-m">الجولة التعريفية</button></div></div>`}
 function bindModeCard(){
   const tm=$('#tour-m');if(tm)tm.onclick=()=>{scrollTo(0,0);setTimeout(startTour,200)};
   const ne=$('#nm-edit');if(ne)ne.onclick=()=>{editName=true;render();const i=$('#nm-in');if(i){i.focus();i.select()}};
@@ -2047,12 +2157,12 @@ const trustedList=()=>{try{return JSON.parse(lsGet('khatma-trusted')||'[]')}catc
 const isTrusted=e=>!!e&&trustedList().includes(e.toLowerCase());
 function markTrusted(e){if(!e||!remember())return;const l=trustedList();if(!l.includes(e.toLowerCase())){l.push(e.toLowerCase());lsSet('khatma-trusted',JSON.stringify(l.slice(-5)))}}
 function saveCache(){if(!A||!remember())return;
-  try{localStorage.setItem('khatma-cache-'+A.role,JSON.stringify({uid:A.mid,A,GROUPS,G,NOTES,at:lastLoadAt||Date.now()}))}catch(e){}}
+  try{localStorage.setItem('khatma-cache-'+A.role,JSON.stringify({uid:A.mid,A,GROUPS,GSUM,ME,G,NOTES,at:lastLoadAt||Date.now()}))}catch(e){}}
 function restoreCache(){
   const mode=getMode();let c=null;
   try{c=JSON.parse(localStorage.getItem('khatma-cache-'+(mode||'member'))||'null')}catch(e){}
   if(!c||!c.A||(A&&A.mid!==c.uid))return false;
-  A=c.A;GROUPS=c.GROUPS||[];G=c.G;NOTES=c.NOTES||[];USER=USER||{id:c.uid};applyQueue();OFF=c.at||Date.now();return true;
+  A=c.A;GROUPS=c.GROUPS||[];GSUM=c.GSUM||[];ME=c.ME||null;G=c.G;NOTES=c.NOTES||[];USER=USER||{id:c.uid};applyQueue();OFF=c.at||Date.now();return true;
 }
 function clearLocal(){['khatma-cache-admin','khatma-cache-member','khatma-queue'].forEach(k=>lsSet(k,null))}
 
@@ -2230,9 +2340,9 @@ function noGroupView(){
 function bindNoGroup(){
   const mg=$('#mkgroup');if(mg)mg.onclick=async()=>{setMode('admin');gAdd=false;loading=true;render();await refresh();scrollTo(0,0);toast(G?'أنت الآن في وضع المشرف':'أنت الآن في وضع المشرف. اكتب اسم مجموعتك.')};
   const mk=$('#mk');if(mk)mk.onclick=async()=>{mk.disabled=true;const {data,error}=await sb.rpc('create_group',{p_name:$('#f-group').value.trim()});
-    if(error){mk.disabled=false;return toast(errMsg(error))}setSelGroup(data);await refresh();toast(G?`أُنشئت المجموعة. كود الدعوة: ${G.code}`:'أُنشئت المجموعة')};
+    if(error){mk.disabled=false;return toast(errMsg(error))}setSelGroup(data);await refresh();if(VIEW!=='home'&&G)navTo('home');toast(G?`أُنشئت المجموعة. كود الدعوة: ${G.code}`:'أُنشئت المجموعة')};
   const jn=$('#jn');if(jn)jn.onclick=async()=>{jn.disabled=true;const {data,error}=await sb.rpc('join_group',{p_code:normCode($('#f-code').value)});
-    if(error){jn.disabled=false;return toast(errMsg(error))}if(!data){jn.disabled=false;return toast('الكود غير صحيح. تأكد منه مع المشرف، والأسهل أن تفتح رابط الدعوة الذي أرسله لك.')}setSelGroup(data);await refresh();toast('انضممت إلى '+(G?G.group:'المجموعة'))};
+    if(error){jn.disabled=false;return toast(errMsg(error))}if(!data){jn.disabled=false;return toast('الكود غير صحيح. تأكد منه مع المشرف، والأسهل أن تفتح رابط الدعوة الذي أرسله لك.')}setSelGroup(data);await refresh();if(VIEW!=='home'&&G)navTo('home');toast('انضممت إلى '+(G?G.group:'المجموعة'))};
   bindModeCard();
 }
 // حفظ شاشة الرمز: لو الموبايل قفل الصفحة وهو بيجيب الرمز من الإيميل، يرجع لنفس الشاشة من غير رمز جديد
@@ -2508,30 +2618,40 @@ function bindOwner(){$('#sback').onclick=back;const bk=$('#own-bk');if(bk)bk.onc
 
 /* ---------- جولة تعريفية للمشرف (مرة واحدة، ويمكن إعادتها من الإعدادات) ---------- */
 let TOUR=null;
-const tourKey=r=>'khatma-tour-'+(r||(A&&A.role))+'-'+(A?A.mid:'');
+const tourKey=r=>'khatma-tour2-'+(r||(A&&A.role))+'-'+(A?A.mid:'');
 // خطوة التثبيت والإشعارات: تظهر فقط لو التطبيق غير مثبّت أو الإشعارات غير مفعّلة
 const appStepOn=()=>!standalone()||pushState!=='on';
 function appStep(adm){const tail=adm?'لتعرف أولاً بأول من قرأ، ويصلك ملخص الجمعة. وشجّع أعضاءك على تفعيلها أيضاً، حتى يصلهم الورد في وقته.':'حتى يصلك الورد في وقته، ويصلك تذكير قبل نهايته.';
-  return {sel:'.appcard',when:appStepOn,
+  return {view:'account',sel:'.appcard',when:appStepOn,
     t:()=>standalone()?'فعّل الإشعارات 🔔':isIOS?'ثبّت التطبيق وفعّل الإشعارات 🔔':'ثبّت التطبيق وفعّل الإشعارات 🔔',
     d:()=>standalone()?(adm?'فعّل الإشعارات '+tail:'فعّل الإشعارات '+tail)
       :isIOS?'أضف «ختمة» إلى الشاشة الرئيسية من زر المشاركة ⬆︎، ثم افتحه من الأيقونة وفعّل الإشعارات، '+tail
       :'أضف «ختمة» إلى الشاشة الرئيسية ليفتح كتطبيق بضغطة، وفعّل الإشعارات '+tail}}
-const ATSTEPS=[
-  {sel:'.gbar',t:'مجموعتك',d:'هنا اسم مجموعتك. ومن «+ مجموعة جديدة» يمكنك إنشاء مجموعات أخرى لأشخاص آخرين، حتى ٢٠ مجموعة.'},
-  {sel:'#to-invite',t:'دعوة الأعضاء',d:'من هنا تنسخ رابط الدعوة وترسله لأعضاء مجموعتك على واتساب. أي شخص يفتح الرابط ينضم لمجموعتك مباشرةً.'},
-  {sel:'#publish',card:1,t:'نشر الورد',d:'اختر مقدار الورد ومن أين يبدأ، ثم اضغط «نشر». يصل الورد لكل الأعضاء بإشعار، ويقرؤونه معاً.'},
-  {sel:'#remind',card:1,t:'متابعة الورد',d:'هنا ترى من قرأ ومن لم يقرأ بعد، ويمكنك تذكير المتأخرين بضغطة.'},
-  {sel:'#selfread',card:1,t:'أقرأ مع المجموعة',d:'فعّلها إذا أردت أن تقرأ الورد مع الأعضاء وتُحسب قراءتك معهم.'},
+// الجولة التعريفية: تبدأ بالرئيسية، ثم داخل المجموعة، ثم (للمشرف) الإعدادات، ثم التثبيت والإشعارات
+const HUBSTEPS=adm=>[
+  {view:'hub',sel:'.hub',t:'ختماتك',d:'لكل نوع من الختمات كارت هنا: التلاوة والتدبر. اضغطه لترى مجموعاتك وحال الورد في كل منها.'},
+  {view:'hub',sel:'.today',t:'ورد اليوم',d:'أورادك التي لم تقرأها من كل المجموعات في مكان واحد، وتبدأ القراءة منه بضغطة.'},
+  ...(adm?[{view:'hub',sel:'.alerts',t:'تنبيهات المشرف',d:'ما يحتاج انتباهك في مجموعاتك: ختمة اكتملت، أو ورد لم يُنشر، أو أعضاء لم يُتمّوا الورد.'}]:[]),
+  {view:'hub',sel:'.dayah',t:'آية للتدبر',d:'آية كل يوم مع هداية من هداياتها. اقرأ بطاقتها كاملة أو شاركها، أو أخفِها حتى الغد.'},
+  {view:'hub',sel:'#pkcard',t:'ختمتي',d:'ختمة خاصة بك وحدك، بالمقدار والوقت الذي يناسبك.'},
+  {view:'hub',sel:'#bnav',t:'الشريط السفلي',d:'«الرئيسية» تعيدك إلى هنا، و«التنبيهات» لكل ما يصلك، و«حسابي» فيه اسمك ووضع المشرف أو العضو والمشاركة والجولة التعريفية وتسجيل الخروج.'},
+  {view:'home',sel:'.gtabs',t:'داخل المجموعة',d:adm?'تبويبات أعلى الشاشة: الورد، والترتيب، والأوراد السابقة، و«الإدارة» للمتابعة والنشر والدعوة.':'تبويبات أعلى الشاشة: الورد، والترتيب، والأوراد السابقة.'}];
+const ENDSTEP={view:'hub',sel:'.hub',t:'تقبّل الله منا ومنك 🌿',d:'وعند إتمامك الختمة تستطيع مشاركة صورة إنجازك مع أهلك وأصحابك. ويمكنك إعادة هذه الجولة من «حسابي».'};
+const ATSTEPS=[...HUBSTEPS(true),
+  {view:'home',sel:'#g-set',t:'إعدادات المجموعة',d:'من هنا: النشر التلقائي، ومكافأة المبادرين، والأعضاء والنقاط، ورابط الدعوة.'},
+  {view:'home',sel:'#to-invite',t:'دعوة الأعضاء',d:'من هنا تنسخ رابط الدعوة وترسله لأعضاء مجموعتك على واتساب. أي شخص يفتح الرابط ينضم لمجموعتك مباشرةً.'},
+  {view:'home',sel:'#publish, #t-pub',card:1,t:'نشر الورد',d:'اختر مقدار الورد ومن أين يبدأ، ثم اضغط «نشر». يصل الورد لكل الأعضاء بإشعار، ويقرؤونه معاً.'},
+  {view:'home',sel:'#remind, #t-remind',card:1,t:'متابعة الورد',d:'هنا ترى من قرأ ومن لم يقرأ بعد، ويمكنك تذكير المتأخرين بضغطة.'},
+  {view:'home',sel:'#selfread',card:1,t:'أقرأ مع المجموعة',d:'فعّلها إذا أردت أن تقرأ الورد مع الأعضاء وتُحسب قراءتك معهم.'},
   {view:'settings',sel:'#autocard',t:'النشر التلقائي',d:'يمكنك جعل الورد يُنشر وحده كل يوم في الوقت الذي تختاره، فلا تحتاج لنشره بنفسك.'},
   {view:'settings',sel:'#bn-on',card:1,t:'التحفيز والتذكير',d:'«مكافأة المبادرين» تعطي نقاطاً إضافية لمن يقرأ مبكراً. وتحتها التذكير التلقائي لمن لم يقرأ قبل نهاية الورد بساعة.'},
-  {view:'settings',sel:'#pts-on',card:1,t:'الأعضاء والنقاط',d:'من هنا تحذف عضواً أو تنقله لمجموعة أخرى، وتختار هل يرى الأعضاء النقاط والترتيب. وستجد في الجرس 🔔 ملخصاً أسبوعياً كل جمعة.'},
-  appStep(true)];
-const MTSTEPS=[
-  {sel:'.card.wird',t:'وردك اليوم',d:'هنا الورد الذي نشره المشرف للمجموعة. اضغط «ابدأ القراءة» لتقرأه من المصحف، وفي آخره اضغط «تم بحمد الله». وإذا قرأته من مصحفك أو من حفظك، اضغط «قرأته من مصحفي».'},
-  {sel:'.card.prog, .card.khatm',t:'ختمتك',d:'هنا تتابع تقدمك في الختمة: كم ورداً قرأت، وأين وصلت المجموعة. وعندما تُتم كل أوراد الختمة تكون قد ختمت القرآن بإذن الله.'},
-  {sel:'.card.qada',t:'أوراد فاتتك',d:'إذا فاتك ورد، تجده هنا لتقضيه في أي وقت.'},
-  appStep(false)];
+  {view:'settings',sel:'#pts-on',card:1,t:'الأعضاء والنقاط',d:'من هنا تحذف عضواً أو تنقله لمجموعة أخرى، وتختار هل يرى الأعضاء النقاط والترتيب. وستجد في التنبيهات ملخصاً أسبوعياً كل جمعة.'},
+  appStep(true),ENDSTEP];
+const MTSTEPS=[...HUBSTEPS(false),
+  {view:'home',sel:'.card.wird',t:'وردك اليوم',d:'هنا الورد الذي نشره المشرف للمجموعة. اضغط «ابدأ القراءة» لتقرأه، وفي آخره اضغط «تم بحمد الله». وإذا قرأته من مصحفك أو من حفظك، اضغط «قرأته من مصحفي».'},
+  {view:'home',sel:'.card.prog, .card.khatm',t:'ختمتك',d:'هنا تتابع تقدمك في الختمة: كم ورداً قرأت، وأين وصلت المجموعة. وعندما تُتم كل أوراد الختمة تكون قد ختمت القرآن بإذن الله.'},
+  {view:'home',sel:'.card.qada',t:'أوراد فاتتك',d:'إذا فاتك ورد، تجده هنا لتقضيه في أي وقت.'},
+  appStep(false),ENDSTEP];
 const RTSTEPS=[
   {sel:'.reader .mseg',t:'شكل المصحف',d:'«المدينة» لمصحف طبعة المدينة، و«نص» لتتحكم في حجم الخط.'},
   {sel:'.reader .r-in.fsz',t:'حجم الخط وملء الشاشة',d:'«أ+» و«أ−» لتكبير الخط وتصغيره في وضع «نص»، و«ملء الشاشة» لعرض الصفحة كاملة.'},
@@ -2539,12 +2659,14 @@ const RTSTEPS=[
   {sel:'.reader #mpage',t:'العلامة المرجعية',d:'اضغط مطوّلاً على آية لتضع عليها علامة مرجعية، وتجدها مظلّلة حين تفتح الورد. اضغط مطوّلاً مرة أخرى لإزالتها.'}];
 function startRHint(){lsSet('khatma-mkhint','1');const list=RTSTEPS.filter(st=>$(st.sel));if(!list.length)return;document.querySelectorAll('.toast').forEach(t=>t.remove());TOUR={list,i:0,role:A.role,reader:true};tourShow()}
 const tv=v=>typeof v==='function'?v():v;
-function startTour(){if(!A||!G)return;const steps=A.role==='admin'?ATSTEPS:MTSTEPS;
-  const list=steps.filter(st=>(!st.when||st.when())&&(st.view||$(st.sel)));if(!list.length)return;TOUR={list,i:0,role:A.role};tourShow()}
-function tourEnd(){document.querySelectorAll('.tblock,.tspot,.tbub').forEach(e=>e.remove());removeEventListener('resize',tourPlace);if(TOUR&&TOUR.reader){lsSet(TOUR.reader==='t'?'khatma-thint':'khatma-rhint','1');TOUR=null;return}lsSet(tourKey(TOUR&&TOUR.role),'1');TOUR=null;if(VIEW!=='home')goHome()}
+function startTour(){if(!A)return;const steps=A.role==='admin'?ATSTEPS:MTSTEPS;
+  const list=steps.filter(st=>(!st.when||st.when())&&(st.view||$(st.sel)));if(!list.length)return;TOUR={list,i:0,role:A.role,from:VIEW};tourShow()}
+function tourEnd(){document.querySelectorAll('.tblock,.tspot,.tbub').forEach(e=>e.remove());removeEventListener('resize',tourPlace);if(TOUR&&TOUR.reader){lsSet(TOUR.reader==='t'?'khatma-thint':'khatma-rhint','1');TOUR=null;return}const fr=TOUR&&TOUR.from;lsSet(tourKey(TOUR&&TOUR.role),'1');TOUR=null;if(fr==='home'&&G)goHome();else if(VIEW!=='hub')navTo('hub')}
+function skipT(){TOUR.i++;if(TOUR.i>=TOUR.list.length)return tourEnd();tourShow()}
 function tourShow(){if(!TOUR)return;const st=TOUR.list[TOUR.i];if(TOUR.reader){if(!(TOUR.reader==='t'?TR:R)||!$(st.sel))return tourEnd();return tourPlace()}const want=st.view||'home';
-  if(VIEW!==want){if(want==='home')goHome();else go(want);setTimeout(tourShow,450);return}
+  if(VIEW!==want){if(want==='home'){if(!G)return skipT();goHome()}else if(want==='hub')navTo('hub');else go(want);setTimeout(tourShow,450);return}
   let el=$(st.sel);if(el&&st.card)el=el.closest('.card')||el;
+  {const gp=el&&el.closest('.gtp');if(gp&&!gp.classList.contains('on')){GTAB=gp.dataset.gtp;render();setTimeout(tourShow,350);return}}
   if(!el){TOUR.i++;if(TOUR.i>=TOUR.list.length)return tourEnd();return tourShow()}
   el.scrollIntoView({block:'center'});setTimeout(()=>tourPlace(),250)}
 function tourPlace(){if(!TOUR)return;const st=TOUR.list[TOUR.i];let el=$(st.sel);if(el&&st.card)el=el.closest('.card')||el;if(!el)return;
@@ -2554,7 +2676,7 @@ function tourPlace(){if(!TOUR)return;const st=TOUR.list[TOUR.i];let el=$(st.sel)
   const sp=document.createElement('div');sp.className='tspot';
   Object.assign(sp.style,{left:(r.left+sx-6)+'px',top:(r.top+sy-6)+'px',width:(r.width+12)+'px',height:(r.height+12)+'px'});document.body.append(sp);
   const b=document.createElement('div');b.className='tbub';b.setAttribute('role','dialog');
-  b.innerHTML=`<div class="arrow"></div><h3>${tv(st.t)}</h3><p>${tv(st.d)}</p><div class="tf"><span class="tdots">${Array.from({length:n},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</span>
+  b.innerHTML=`<div class="arrow"></div><h3>${tv(st.t)}</h3><p>${tv(st.d)}</p><div class="tf">${n>7?`<span class="sub tcount">${AR(i+1)} من ${AR(n)}</span>`:`<span class="tdots">${Array.from({length:n},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</span>`}
     ${i<n-1?'<button class="back" id="t-skip">تخطي</button>':''}<button class="btn btn-main sm" id="t-next">${i<n-1?'التالي ‹':TOUR.reader?'فهمت':'ابدأ الآن'}</button></div>`;
   document.body.append(b);const bh=b.offsetHeight,vh=innerHeight;
   const below=r.bottom+18+bh<vh||r.top-18-bh<0;
@@ -2564,7 +2686,7 @@ function tourPlace(){if(!TOUR)return;const st=TOUR.list[TOUR.i];let el=$(st.sel)
   $('#t-next').onclick=()=>{TOUR.i++;if(TOUR.i>=TOUR.list.length)tourEnd();else tourShow()};
   const sk=$('#t-skip');if(sk)sk.onclick=tourEnd;
   removeEventListener('resize',tourPlace);addEventListener('resize',tourPlace)}
-function maybeTour(){if(!TOUR&&A&&G&&VIEW==='home'&&!R&&!lsGet(tourKey()))setTimeout(()=>{if(!TOUR&&VIEW==='home'&&!R&&!lsGet(tourKey())){document.querySelectorAll('.toast').forEach(t=>t.remove());startTour()}},2500)}
+function maybeTour(){if(navigator.webdriver&&!window.__tourForce)return;const ok=()=>(VIEW==='home'||VIEW==='hub')&&!PK&&!R&&!TR&&!$('#layer').innerHTML.trim();if(!TOUR&&A&&ok()&&!lsGet(tourKey()))setTimeout(()=>{if(!TOUR&&ok()&&!lsGet(tourKey())){document.querySelectorAll('.toast').forEach(t=>t.remove());startTour()}},2500)}
 
 /* ---------- المرحلة التجريبية: ملاحظات، أخطاء، إشعارات، مصحف ورقي ---------- */
 let paperFor=null, bannerHidden=false;
@@ -2628,7 +2750,7 @@ function pkCard(){if(!A||PK||!PKON)return '';const f=k=>PKS.find(p=>p.kind===k),
     return `<button type="button" class="pkrow" data-pk="${k}"><span class="pkt"><b>${t}</b><small>${sub}</small></span><span class="pkgo" aria-hidden="true">${x?'فتح':'بدء'} ‹</span></button>`};
   return `<div class="card pkc" id="pkcard"><h2 class="pkh">ختمتي</h2>
     <div class="pkrows">${row('tilawa','ختمة تلاوة')}${TDB_CAN?row('tadabbur','ختمة تدبر'):''}</div></div>`}
-const pkHead=()=>`<div class="gbar"><button class="back" id="pk-back" type="button">‹ رجوع للرئيسية</button><span class="sub">ختمتي · ${G.kind==='tadabbur'?'تدبر':'تلاوة'}</span></div>`;
+const pkHead=()=>`<div class="gbar"><button class="back" id="pk-back" type="button">› الرئيسية</button><span class="ghr"><span class="sub">ختمتي · ${G.kind==='tadabbur'?'تدبر':'تلاوة'}</span><button class="btn btn-ghost sm" id="g-set" type="button">⚙ الإعدادات</button></span></div>`;
 const pkMsgKey=()=>'khatma-pkmsg-'+(USER?USER.id:'');
 function pkDue(){const t=+(lsGet(pkMsgKey())||0);return !t||(!GROUPS.length&&Date.now()-t>7*864e5)}
 function pkAsk(kind){const alone=!GROUPS.length;lsSet(pkMsgKey(),String(Date.now()));
@@ -2642,20 +2764,15 @@ function pkAsk(kind){const alone=!GROUPS.length;lsSet(pkMsgKey(),String(Date.now
   $('#pka-go').onclick=()=>{$('#layer').innerHTML='';openPK(kind,true)}}
 async function openPK(kind,skip){if(!skip&&pkDue())return pkAsk(kind);PKASK=false;let pk=PKS.find(x=>x.kind===kind),id=pk&&pk.id;
   if(!id){const {data,error}=await sb.rpc('my_khatma',{p_kind:kind});if(error)return toast(errMsg(error));id=data}
-  PK={id,kind};VIEW='home';comp={mode:'continue',pick:null};tdbComp=null;tCancel=false;cancelOpen=false;gAdd=false;showNotes=false;loading=true;render();await refresh();scrollTo(0,0)}
-async function leavePK(){PKASK=false;PK=null;VIEW='home';comp={mode:'continue',pick:null};tdbComp=null;loading=true;render();await refresh();scrollTo(0,0)}
+  PK={id,kind};if(VIEW!=='home'||curN()<2)try{history.pushState({k:'pk',n:curN()+1},'')}catch(e){}VIEW='home';comp={mode:'continue',pick:null};tdbComp=null;tCancel=false;cancelOpen=false;gAdd=false;showNotes=false;loading=true;render();await refresh();scrollTo(0,0)}
+async function leavePK(){PKASK=false;if(curN()>0)return back();navHub()}
 function render(){
   const TABE=!!(A&&getTab()==='tadabbur'&&!tabGroups('tadabbur').length&&tabAvail('tadabbur'));
   const TILE=!!(A&&getTab()==='tilawa'&&!tabGroups('tilawa').length&&showTabs());
   $('#gname').textContent=TABE?'ختمة التدبر':G&&!TILE?G.group:'ختمة القرآن الكريم';
   const un=A?unreadCount():0;
-  $('#hdr').innerHTML=A?`<span class="userchip"><b>${esc(A.name)}</b><span class="sub">${A.role==='admin'?'مشرف':'عضو'}</span></span>
-    <button class="bell" id="bell" aria-label="التنبيهات${un?` (${AR(un)} غير مقروء)`:''}">🔔${un?`<span class="badge">${AR(un>9?'9+':un)}</span>`:''}</button>
-    <button class="btn btn-ghost out" id="logout">خروج</button>`:'';
-  const bl=$('#bell');if(bl)bl.onclick=()=>{if(VIEW==='notes')back();else go('notes')};
-  const lo=$('#logout');if(lo)lo.onclick=async()=>{
-    if(getQ().length&&!navigator.onLine)return toast('عندك قراءات لم تُرسل بعد. اتصل بالإنترنت أولاً ثم اخرج.');
-    await flushQueue();await disablePush();await sb.auth.signOut();clearLocal();clearOtp();setGset(null);A=null;G=null;USER=null;GROUPS=[];NOTES=[];gAdd=false;OFF=null;VIEW='home';AU={role:null,tab:'login',err:'',info:''};render();scrollTo(0,0)};
+  $('#hdr').innerHTML='';
+  bnavDraw(un);
   const qn=getQ().length;
   const err=(netErr?`<p class="err" role="alert">${esc(netErr)}</p>`:'')+(A&&OFF?`<p class="offbar" role="status">غير متصل بالإنترنت · آخر تحديث ${ago(OFF)}${qn?` · ${AR(qn)} ${qn>2?'قراءات':'قراءة'} في انتظار الإرسال`:''}</p>`:'');
   if(loading){$('#view').innerHTML=`<div class="hero"><div class="logo">ختمة</div><p class="sub">جارٍ التحميل…</p></div>`;return}
@@ -2664,24 +2781,173 @@ function render(){
   if(VIEW==='feedback'){$('#view').innerHTML=feedbackView();bindFeedback();return}
   const toFb=()=>{const f=$('#to-fb');if(f)f.onclick=()=>go('feedback')};
   if(recovery||!A){$('#view').innerHTML=err+authView()+(recovery?'':`<div class="fbauth">${feedbackRow()}</div>`);bindAuth();toFb();return}
-  if(VIEW==='notes'){$('#view').innerHTML=err+notesView();bindNotes();return}
+  if(VIEW==='notes'){$('#gname').textContent='التنبيهات';$('#view').innerHTML=err+notesView();bindNotes();return}
   if(VIEW==='owner'&&A.owner){$('#view').innerHTML=err+ownerView();bindOwner();return}
   if(VIEW==='review'&&A.owner&&G&&G.tdb){$('#view').innerHTML=err+reviewView();bindReview();return}
   if(VIEW==='newkh'&&G&&G.adminId===A.mid){$('#view').innerHTML=err+newKhView();bindNewKh();return}
+  if(VIEW==='account'){$('#gname').textContent='حسابي';$('#view').innerHTML=err+accountView();bindAccount();toFb();return}
   if(!G&&GSET){VIEW='home';$('#view').innerHTML=err+gsetView();bindGset();return}
   if(G&&GSET)setGset(null);
-  if(PK&&G&&G.personal){const TD=G.kind==='tadabbur';
+  if(PK&&G&&G.personal){const TD=G.kind==='tadabbur';$('#gname').textContent=G.group;
     if(VIEW==='settings'){$('#view').innerHTML=err+settingsView();bindSettings();return}
-    $('#view').innerHTML=err+pkHead()+(TD?tdbAdminView():adminView())+`<div class="card">${feedbackRow()}</div>`;
-    if(TD)bindTdbAdmin();else bindAdmin();toFb();khAsk();return}
-  if(TABE){VIEW='home';$('#view').innerHTML=err+joinCard()+pushBanner()+tabsBar()+tdbEmptyView()+trashCard()+pkCard()+appCard()+modeCard()+shareCard()+ownerRow()+`<div class="card">${feedbackRow()}</div>`;
-    bindTabs();bindTdbEmpty();bindJoinCard();bindPushBanner();bindTrash();bindAppCard();bindModeCard();bindShareCard();bindOwnerRow();toFb();return}
-  if(!G||TILE){VIEW='home';$('#view').innerHTML=err+joinCard()+kahfCard()+tabsBar()+noGroupView()+trashCard()+pkCard()+appCard()+modeCard()+shareCard()+ownerRow()+`<div class="card">${feedbackRow()}</div>`;bindOwnerRow();bindJoinCard();bindKahf();bindTabs();bindNoGroup();bindTrash();bindAppCard();toFb();bindShareCard();return}
+    $('#view').innerHTML=err+pkHead()+(TD?tdbAdminView():adminView()).replace(/<!--gt:\w+-->/g,'')+`<div class="card">${feedbackRow()}</div>`;
+    if(TD)bindTdbAdmin();else bindAdmin();bindGHead();toFb();kShareAsk();khAsk();return}
+  if(VIEW==='hub'){$('#gname').textContent='ختمة القرآن الكريم';$('#view').innerHTML=err+hubView();bindHub();return}
+  const kindOK=!!G&&!G.personal&&gkind(G)===getTab();
+  if(VIEW==='glist'||!kindOK){$('#gname').textContent=kindName(getTab());$('#view').innerHTML=err+glistView();bindGlist();return}
   if(VIEW==='settings'&&A.role==='admin'){$('#view').innerHTML=err+settingsView();bindSettings();return}
-  const TD=G.kind==='tadabbur';
-  $('#view').innerHTML=err+joinCard()+pushBanner()+tabsBar()+groupBar()+kahfCard()+(TD?(A.role==='admin'?tdbAdminView():tdbMemberView()):(A.role==='admin'?adminView():memberView()))+pkCard()+trashCard()+appCard()+modeCard()+shareCard()+ownerRow()+`<div class="card">${feedbackRow()}</div>`;bindShareCard();bindOwnerRow();
-  bindJoinCard();bindPushBanner();bindTabs();bindGroupBar();bindKahf();if(TD)A.role==='admin'?bindTdbAdmin():bindTdbMember();else{A.role==='admin'?bindAdmin():bindMember();maybeTour()}bindAppCard();bindModeCard();toFb();if(A.role==='admin')khAsk();
+  const TD=G.kind==='tadabbur';lsSet('khatma-lastg','1');
+  $('#view').innerHTML=err+gHead()+gtWrap((TD?(A.role==='admin'?tdbAdminView():tdbMemberView()):(A.role==='admin'?adminView():memberView()))+(A.role==='admin'?'<!--gt:rank-->'+rankCard()+(TD?'':'<!--gt:prev-->'+prevAdminCard()):''));bindGtabs();
+  bindGHead();if(TD)A.role==='admin'?bindTdbAdmin():bindTdbMember();else{A.role==='admin'?bindAdmin():bindMember()}kShareAsk();maybeTour();if(A.role==='admin')khAsk();
 }
+/* ---- الشاشات: الرئيسية، قائمة المجموعات، رأس المجموعة، حسابي، الشريط السفلي ---- */
+const kindName=k=>k==='tadabbur'?'ختمة التدبر':'ختمة التلاوة';
+const grpWord=(k,n)=>k==='tadabbur'?(n===1?'ختمة واحدة':n===2?'ختمتان':n<=10?`${AR(n)} ختمات`:`${AR(n)} ختمة`):(n===1?'مجموعة واحدة':n===2?'مجموعتان':n<=10?`${AR(n)} مجموعات`:`${AR(n)} مجموعة`);
+function gInfo(s){const w=s.w,td=s.kind==='tadabbur',reader=A.role!=='admin'||s.me;
+  if(!w)return {w:null,reader,unread:false,done:false,live:false};
+  const all=td?w.to-w.f+1:1,done=td?w.dm>=all:!!w.dm,dl=w.h==null?0:Date.parse(w.at)+w.h*H,live=!dl||Date.now()<dl;
+  const kf=w.kf||(td?w.f:w.sr),pct=td?Math.round(100*Math.max(0,w.to-kf+1)/Math.max(1,(w.mx||w.to)-kf+1)):Math.round(100*Math.max(0,w.er-kf+1)/Math.max(1,240-kf+1));
+  const range=td?(w.lf===w.lt?w.lf:`${w.lf} ← ${w.lt}`):`${ref(w.sa)} ← ${ref(w.ea)}`, reach=td?w.lt:ref(w.ea);
+  return {w,reader,done,live,dl,unread:reader&&!done&&live&&!s.paused,pct:Math.min(100,pct),range,reach,mine:td?w.dm:0,all}}
+function leftShort(dl){const ms=dl-Date.now();if(ms<=0)return '';const h=Math.floor(ms/H),m=Math.floor(ms%H/60000);return h?`متبقٍ ${AR(h)} ${h>2&&h<11?'ساعات':'ساعة'}`:`متبقٍ ${AR(Math.max(1,m))} دقيقة`}
+function hubCard(k){const S=GSUM.filter(s=>s.kind===k),n=S.length,I=S.map(s=>[s,gInfo(s)]),un=I.filter(([s,i])=>i.unread);
+  let sub;
+  if(!n)sub=k==='tadabbur'?(A.role==='admin'?'ابدأ ختمة تدبر لك ولأحبابك':'انضم لختمة تدبر بالكود أو الرابط'):(A.role==='admin'?'أنشئ مجموعتك الأولى':'انضم لمجموعة بالكود أو الرابط');
+  else if(un.length)sub=`${grpWord(k,n)} · ورد «${esc(un[0][0].name)}» لم ${k==='tadabbur'?'يكتمل':'يُقرأ'} بعد`;
+  else if(I.some(([s,i])=>i.reader&&i.w&&i.done))sub=`${grpWord(k,n)} · أتممت ورد${n>1?' كل المجموعات':' اليوم'} ✓`;
+  else{const a=I.find(([s,i])=>i.w&&s.mem);sub=a?`${grpWord(k,n)} · «${esc(a[0].name)}»: أتمّ ${AR(a[0].w.dn)} من ${AR(a[0].mem)}`:grpWord(k,n)}
+  return `<button type="button" class="hub${k==='tadabbur'?' td':''}" data-hub="${k}"><span class="ic" aria-hidden="true">${k==='tadabbur'?'💡':'📖'}</span>
+    <span class="ht"><b>${kindName(k)}</b>${un.length?`<span class="hbadge">${un.length>1?AR(un.length)+' أوراد':'ورد جديد'}</span>`:''}<span class="sub">${sub}</span></span><span class="go" aria-hidden="true">‹</span></button>`}
+const isNewUser=()=>!GSUM.length&&!(PKS||[]).length;
+function todayCard(){const rows=GSUM.map(s=>[s,gInfo(s)]).filter(([s,i])=>i.unread).sort((a,b)=>(a[1].dl||9e15)-(b[1].dl||9e15));
+  const any=GSUM.some(s=>{const i=gInfo(s);return i.reader&&i.w});
+  if(!rows.length)return any&&GSUM.some(s=>{const i=gInfo(s);return i.reader&&i.w&&i.done})?`<div class="card today"><p style="margin:0">🌿 أتممت أوراد اليوم بحمد الله، تقبّل الله منك.</p></div>`:'';
+  return `<div class="card today"><p class="h"><span>ورد اليوم</span><span class="chip wait">${AR(rows.length)}</span></p>
+    ${rows.slice(0,6).map(([s,i])=>`<div class="trow"><span class="tt"><b>${esc(s.name)} <span class="tag">${s.kind==='tadabbur'?'تدبر':'تلاوة'}</span></b>
+      <span class="sub">${esc(i.range)}${i.dl?` · <span class="${i.dl-Date.now()<3*H?'late':''}">${leftShort(i.dl)}</span>`:''}</span></span>
+      <button class="btn btn-main" data-rnow="${s.id}" data-rk="${s.kind}">${s.kind==='tadabbur'&&i.mine?'أكمل':'ابدأ القراءة'}</button></div>`).join('')}</div>`}
+function adminAlerts(){if(A.role!=='admin')return '';const today=new Date().toDateString(),out=[];
+  GSUM.filter(s=>s.adm).forEach(s=>{const i=gInfo(s);
+    if(s.paused)out.push([s,'🌿',`«${esc(s.name)}»: اكتملت الختمة. اختر كيف تبدأ الختمة التالية.`]);
+    else if(!s.auto&&s.mem&&!(i.w&&(i.live||new Date(i.w.at).toDateString()===today)))out.push([s,'📌',`«${esc(s.name)}»: لم يُنشر ورد اليوم.`]);
+    else if(i.w&&i.live&&s.mem&&s.w.dn<s.mem)out.push([s,'⏳',`«${esc(s.name)}»: لم يُتمّ الورد بعد ${AR(s.mem-s.w.dn)} من ${AR(s.mem)}${i.dl?` · ${leftShort(i.dl)}`:''}.`])});
+  if(!out.length)return '';
+  return `<div class="card alerts"><p class="h"><span>تنبيهات المشرف</span></p><ul>${out.slice(0,6).map(([s,ic,t])=>`<li><button type="button" class="arow" data-aopen="${s.id}" data-rk="${s.kind}"><span class="ai" aria-hidden="true">${ic}</span><span>${t}</span><span class="go" aria-hidden="true">‹</span></button></li>`).join('')}</ul></div>`}
+function meCard(){const m=ME,n=m?(m.wirds||0)+(m.tw||0):0;if(!n)return '';
+  return `<div class="card mestats"><p style="margin:0;font-size:15.5px">📖 قرأت ${numW(n)} بحمد الله، تقبّل الله منك.</p></div>`}
+function onbCard(){return `<div class="card"><h2>أهلاً بك في «ختمة» 🌿</h2><p class="sub" style="margin:4px 0 12px">اقرأ وِردك من القرآن كل يوم مع أهلك وأصحابك، أو وحدك. كيف تحب أن تبدأ؟</p>
+  <div class="onb">
+    <button type="button" class="obtn" id="ob-join"><span class="oi" aria-hidden="true">👥</span><span><b>الانضمام لمجموعة</b><span class="sub">بالكود أو برابط الدعوة من المشرف</span></span></button>
+    ${OBJ?`<div class="field" style="margin:0"><label for="ob-code">كود المجموعة</label><input type="text" id="ob-code" dir="ltr" autocapitalize="characters" placeholder="KH-ABCD-1234"></div><button class="btn btn-main" id="ob-go" style="width:100%">انضمام</button>`:''}
+    <button type="button" class="obtn" data-pk="tilawa"><span class="oi" aria-hidden="true">📖</span><span><b>ختمتي الخاصة</b><span class="sub">ورد يومي لك وحدك بالمقدار الذي تختاره</span></span></button>
+    <button type="button" class="obtn" id="ob-mk"><span class="oi" aria-hidden="true">➕</span><span><b>إنشاء مجموعة</b><span class="sub">لأهلك أو أصحابك، وتنشر لهم الورد وتتابعهم</span></span></button>
+  </div></div>`}
+// آية للتدبر: تُجلب مرة في اليوم وتُحفظ على الجهاز
+let AYAH=null,ayahBusy=false;try{AYAH=JSON.parse(lsGet('khatma-ayah')||'null')}catch(e){}
+const ayahFresh=()=>AYAH&&AYAH.got===new Date().toDateString();
+async function loadAyah(){if(ayahBusy||ayahFresh()||!navigator.onLine||!A)return;ayahBusy=true;
+  try{const {data,error}=await sb.rpc('daily_ayah');if(!error&&data&&data.q){AYAH={...data,got:new Date().toDateString()};lsSet('khatma-ayah',JSON.stringify(AYAH));if(VIEW==='hub'&&!R&&!TR)render()}}catch(e){}ayahBusy=false}
+const ayahRef=a=>{const sn=String(a.label||'').replace(/^سورة\s+/,'').split(/\s+/)[0],nums=String(a.lbl||'').split(/\s+/).slice(1).join(' ');return `${sn} ${nums}`.trim()};
+const ayahTopic=a=>({n:a.t,t:a.title,l:a.label,r:a.r||1,c:1});
+function ayahCard(){const a=AYAH;if(!a||!a.q||lsGet('khatma-ayah-x')===String(a.day))return '';
+  return `<div class="card dayah"><p class="h"><span>🌿 آية للتدبر · اليوم</span><span style="display:flex;gap:10px;align-items:center"><span class="sub">${esc(ayahRef(a))}</span><button type="button" class="dx" id="ay-x" aria-label="إخفاء آية اليوم" title="إخفاء حتى الغد">✕</button></span></p>
+    <p class="dq">${esc(a.q)}</p>
+    ${a.h?`<div class="dk"><b>من هدايات ${/الآية\s/.test(a.lbl||'')?'الآية':'الآيات'}</b>${escQ(a.h)}</div>`:''}
+    <div class="row" style="margin-top:12px"><button class="btn btn-main" id="ay-open" style="flex:2">اقرأ البطاقة كاملة</button><button class="btn btn-ghost" id="ay-share" style="flex:1">مشاركة</button></div></div>`}
+async function openAyahCard(){const a=AYAH;if(!a||opening)return;opening=true;let cards;
+  try{cards=await tdbCards(ayahTopic(a))}catch(e){opening=false;return toast(isNetErr(e)?'تحتاج اتصالاً بالإنترنت لفتح البطاقة أول مرة.':errMsg(e))}
+  opening=false;if(!cards||!cards.length)return toast('تعذّر فتح البطاقة.');
+  TFULL=false;TR={n:a.t,t:ayahTopic(a),cards,i:Math.max(0,Math.min(cards.length-1,(a.i||1)-1)),w:null,canRead:false,fullH:false,rv:false};
+  history.pushState({k:'tread',n:curN()+1},'');drawTR();wake()}
+async function shareAyah(b){const a=AYAH;if(!a)return;const prev=TR;TR={t:ayahTopic(a),cards:[{lbl:a.lbl,q:a.q,h:a.h?[a.h]:[]}],i:0};
+  try{await shareTCard(b)}finally{TR=prev;b.disabled=false}}
+function bindAyah(){const x=$('#ay-x');if(x)x.onclick=()=>{lsSet('khatma-ayah-x',String(AYAH.day));render();toast('أُخفيت آية اليوم. تظهر آية جديدة غداً بإذن الله.')};
+  const o=$('#ay-open');if(o)o.onclick=openAyahCard;const sh=$('#ay-share');if(sh)sh.onclick=()=>shareAyah(sh)}
+function hubView(){const ks=['tilawa','tadabbur'].filter(k=>tabAvail(k)),nu=isNewUser();
+  return `<div><h2>السلام عليكم يا ${esc(A.name)}</h2></div>${joinCard()}${pushBanner()}${nu&&!PJ?onbCard():todayCard()+adminAlerts()+ks.map(hubCard).join('')+ayahCard()+meCard()}${kahfCard()}${nu?'':pkCard()}${ownerRow()}`}
+async function openGroupId(id,kind,then){setTab(kind);setSelGroup(id);comp={mode:'continue',pick:null};cancelOpen=false;tdbComp=null;tCancel=false;gAdd=false;
+  if(!(G&&G.id===id)){loading=true;navTo('home');await refresh()}else navTo('home');scrollTo(0,0);if(then&&G&&G.id===id)then()}
+function bindHub(){bindJoinCard();bindPushBanner();bindKahf();bindOwnerRow();bindAyah();loadAyah();if(!isNewUser())maybeTour();
+  document.querySelectorAll('[data-rnow]').forEach(b=>b.onclick=()=>openGroupId(b.dataset.rnow,b.dataset.rk,()=>{
+    if(G.kind==='tadabbur'){const w=tCur();if(w)openTopic(tRange(w).find(x=>!tReadBy(w,x,A.mid))||w.f)}else{const w=cur();if(w)openReader(w)}}));
+  document.querySelectorAll('[data-aopen]').forEach(b=>b.onclick=()=>openGroupId(b.dataset.aopen,b.dataset.rk));
+  const oj=$('#ob-join');if(oj)oj.onclick=()=>{OBJ=!OBJ;render();const i=$('#ob-code');if(i)i.focus()};
+  const og=$('#ob-go');if(og)og.onclick=async()=>{const v=$('#ob-code').value.trim();if(!v)return $('#ob-code').focus();og.disabled=true;
+    const {data,error}=await sb.rpc('join_group',{p_code:normCode(v)});
+    if(error){og.disabled=false;return toast(errMsg(error))}if(!data){og.disabled=false;return toast('الكود غير صحيح. تأكد منه مع المشرف، والأسهل أن تفتح رابط الدعوة الذي أرسله لك.')}
+    OBJ=false;setMode('member');setSelGroup(data);loading=true;navTo('home');await refresh();scrollTo(0,0);if(G)toast(`انضممت إلى «${G.group}»`)};
+  const om=$('#ob-mk');if(om)om.onclick=async()=>{setMode('admin');setTab('tilawa');gAdd=false;loading=true;navTo('glist');await refresh();scrollTo(0,0);toast('أنت الآن في وضع المشرف. اكتب اسم مجموعتك.')};
+  document.querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{const k=b.dataset.hub;
+    if(k!==getTab()){setTab(k);comp={mode:'continue',pick:null};gAdd=false;tdbComp=null;tCancel=false;refresh()}navTo('glist')})}
+function gRow(s){const i=gInfo(s),td=s.kind==='tadabbur';
+  const chip=s.paused?'<span class="chip ok">اكتملت الختمة 🌿</span>':!i.w?'<span class="chip">لا ورد بعد</span>'
+    :i.reader?(i.done?'<span class="chip ok">قرأته ✓</span>':i.live?`<span class="chip wait">${td&&i.mine?`قرأت ${AR(i.mine)} من ${AR(i.all)}`:'ورد جديد'}</span>`:'<span class="chip">انتهت المدة</span>')
+    :!s.mem?'<span class="chip">لا أعضاء بعد</span>':`<span class="chip ${s.w.dn>=s.mem?'ok':'wait'}">أتمّ ${AR(s.w.dn)} من ${AR(s.mem)}</span>`;
+  const late=i.unread&&i.dl&&i.dl-Date.now()<3*H;
+  return `<li><button type="button" class="grow-btn" data-gopen="${s.id}"><span class="gt"><span class="name">${esc(s.name)}</span>${s.adm&&A.role==='admin'?'':''}<br>
+    <span class="sub">${i.w?`الختمة رقم ${AR((s.kh||0)+(s.paused?0:1))} · ${td?'وصلت إلى':'وصلت إلى'} ${esc(i.reach)}`:s.paused?'اختر كيف تبدأ الختمة التالية':'تبدأ الختمة مع أول ورد'}</span>
+    ${i.w?`<div class="mini"><i style="width:${s.paused?100:i.pct}%"></i></div>`:''}</span>
+    <span class="gs">${chip}${i.unread&&i.dl?`<small class="${late?'late':''}">${leftShort(i.dl)}</small>`:''}</span></button></li>`}
+function glistView(){const k=getTab(),adm=A.role==='admin',S=GSUM.filter(s=>s.kind===k);
+  const ord=S.map((s,j)=>[s,gInfo(s),j]).sort((a,b)=>(b[1].unread-a[1].unread)||(a[1].unread&&b[1].unread?(a[1].dl||9e15)-(b[1].dl||9e15):a[2]-b[2])).map(x=>x[0]);
+  const head=screenHead(kindName(k)).replace('› رجوع','› الرئيسية');
+  if(!S.length)return head+joinCard()+(k==='tadabbur'?(adm?tdbEmptyView():`<div class="card"><p style="margin:0">لم تنضم لأي ختمة تدبر بعد. اطلب من المشرف رابط الدعوة، أو اكتب الكود من «${'ختمة التلاوة'}».</p></div>`):noGroupView());
+  const addT=adm?(k==='tadabbur'?'ختمة تدبر جديدة':'مجموعة جديدة'):'انضمام لمجموعة أخرى';
+  return head+joinCard()+`<div class="card"><ul class="glist">${ord.map(gRow).join('')}</ul></div>
+    ${(adm&&k==='tadabbur'&&!TDB_CAN)?'':`<button class="btn btn-ghost" id="gadd" type="button">${gAdd?'إلغاء':'+ '+addT}</button>`}
+    ${gAdd?`<div class="card"><h2 style="font-size:16px">${addT}</h2>
+    <p class="sub" style="margin:4px 0 0">${adm?(k==='tadabbur'?'كل ختمة لها أعضاؤها وكودها ووردها الخاص.':'كل مجموعة لها أعضاؤها وكودها ووردها الخاص.'):'اكتب الكود الذي أرسله لك مشرف المجموعة، أو افتح رابط الدعوة.'}</p>
+    <div class="field"><label for="g-in">${adm?(k==='tadabbur'?'اسم الختمة':'اسم المجموعة'):'كود المجموعة'}</label>
+      <input type="text" id="g-in" ${adm?`placeholder="${k==='tadabbur'?'مثلاً: تدبر الأصحاب':'مثلاً: ختمة الأصدقاء'}"`:'dir="ltr" autocapitalize="characters" placeholder="KH-ABCD-1234"'}></div>
+    <button class="btn btn-main" id="g-ok" style="width:100%;margin-top:14px">${adm?(k==='tadabbur'?'بدء ختمة تدبر':'إنشاء المجموعة'):'انضمام'}</button></div>`:''}
+    <p class="sub" style="text-align:center;margin:0">${adm?'للانضمام لمجموعة كعضو: من «حسابي» بدّل إلى وضع العضو.':'لإنشاء مجموعة: من «حسابي» بدّل إلى وضع المشرف.'}</p>`}
+function bindGlist(){$('#sback').onclick=()=>navTo('hub');bindJoinCard();bindNoGroup();bindTdbEmpty();
+  document.querySelectorAll('[data-gopen]').forEach(b=>b.onclick=async()=>{const id=b.dataset.gopen;
+    if(G&&G.id===id&&!G.personal){navTo('home');return}
+    setSelGroup(id);comp={mode:'continue',pick:null};cancelOpen=false;tdbComp=null;tCancel=false;mvId=null;rmId=null;gAdd=false;loading=true;navTo('home');await refresh();scrollTo(0,0)});
+  const ga=$('#gadd');if(ga)ga.onclick=()=>{gAdd=!gAdd;render();const i=$('#g-in');if(i)i.focus()};
+  const ok=$('#g-ok');if(ok)ok.onclick=async()=>{const v=$('#g-in').value.trim();if(!v)return $('#g-in').focus();
+    ok.disabled=true;const adm=A.role==='admin',k=getTab();
+    const {data,error}=adm?await sb.rpc('create_group',k==='tadabbur'?{p_name:v,p_kind:'tadabbur'}:{p_name:v}):await sb.rpc('join_group',{p_code:normCode(v)});
+    if(error){ok.disabled=false;return toast(adm&&/too many groups/i.test(error.message)?'وصلت للحد الأقصى (٢٠ مجموعة).':errMsg(error))}
+    if(!data){ok.disabled=false;return toast('الكود غير صحيح. تأكد منه مع المشرف، والأسهل أن تفتح رابط الدعوة الذي أرسله لك.')}
+    setSelGroup(data);gAdd=false;comp={mode:'continue',pick:null};loading=true;navTo('home');await refresh();scrollTo(0,0);
+    if(G)toast(adm?`أُنشئت «${G.group}». كود الدعوة: ${G.code}`:`انضممت إلى «${G.group}»`)}}
+let GTAB='wird',GTABG=null;
+const GTL={wird:'الورد',rank:'الترتيب',prev:'السابقة',topics:'الموضوعات',admin:'الإدارة'};
+function gtWrap(html){const parts=html.split(/<!--gt:(\w+)-->/),head=parts[0],ch=[];
+  for(let i=1;i<parts.length;i+=2)ch.push([parts[i],parts[i+1]||'']);
+  const has=new Set(ch.filter(([k,c])=>c.replace(/<!--[\s\S]*?-->/g,'').trim()).map(([k])=>k)),order=['wird','rank','prev','topics','admin'].filter(k=>has.has(k));
+  if(GTABG!==G.id+A.role+A.mid){GTABG=G.id+A.role+A.mid;GTAB=A.role==='admin'&&(G.paused||!(G.kind==='tadabbur'?tCur():cur()))?'admin':'wird'}if(!has.has(GTAB))GTAB=order[0]||'wird';
+  const dot=k=>k==='admin'&&(G.paused||!(G.kind==='tadabbur'?tCur():cur()))?'<span class="dot" aria-hidden="true"></span>':'';
+  return head+(order.length>1?`<div class="gtabs" role="tablist">${order.map(k=>`<button type="button" role="tab" data-gt="${k}" aria-selected="${GTAB===k}">${GTL[k]}${dot(k)}</button>`).join('')}</div>`:'')
+    +ch.map(([k,c])=>`<div class="gtp${k===GTAB?' on':''}" data-gtp="${k}">${c}</div>`).join('')}
+function bindGtabs(){document.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{GTAB=b.dataset.gt;document.querySelectorAll('[data-gt]').forEach(x=>x.setAttribute('aria-selected',x.dataset.gt===GTAB));document.querySelectorAll('[data-gtp]').forEach(x=>x.classList.toggle('on',x.dataset.gtp===GTAB));const t=$('.gtabs');if(t&&t.getBoundingClientRect().top<0||scrollY>(t?t.offsetTop:0))scrollTo({top:Math.max(0,(t?t.offsetTop:0)-70)})})}
+function rankCard(){if(!G.members.length)return '';const td=G.kind==='tadabbur',pt=m=>td?tPoints(m.id):pointsFor(m.id),b=[...G.members].sort((x,y)=>pt(y)-pt(x));
+  return `<div class="card"><p class="h"><span>${td?'ترتيب الختمة':'ترتيب المجموعة'}</span><span class="sub">${G.showBoard&&G.showPoints?'ظاهر للأعضاء':'مخفي عن الأعضاء'}</span></p><ul class="list">${b.map((m,i)=>`<li><span class="av">${AR(i+1)}</span>
+    <span class="grow name">${esc(m.name)}${m.id===A.mid?' <span class="tag">المشرف</span>':''}</span><span class="pts num">${AR(pt(m))}</span></li>`).join('')}</ul></div>`}
+function prevAdminCard(){const ws=G.wirds.filter(x=>x!==cur()).slice(-10).reverse();if(!ws.length)return '';const n=G.members.length;
+  return `<div class="card"><p class="h"><span>الأوراد السابقة</span></p><ul class="list">${ws.map(x=>{const d=G.members.filter(m=>x.done[m.id]).length;return `<li>
+    <span class="grow"><span class="name">${ref(x.start)} ← ${ref(x.end)}</span><br><span class="sub">${ago(x.at)}</span></span>
+    <span class="chip ${n&&d>=n?'ok':'wait'}">${n?`أتمّه ${AR(d)} من ${AR(n)}`:'—'}</span></li>`}).join('')}</ul></div>`}
+const gHead=()=>`<div class="gbar ghead"><button class="back" id="gback" type="button">› ${kindName(G.kind)}</button><span class="ghr"><span class="sub">${G.kind==='tadabbur'?'الختمة':'المجموعة'}: <b style="color:var(--ink)">${esc(G.group)}</b></span>${A.role==='admin'?'<button class="btn btn-ghost sm" id="g-set" type="button">⚙ الإعدادات</button>':''}</span></div>`;
+function bindGHead(){const b=$('#gback');if(b)b.onclick=()=>navTo('glist');const st=$('#g-set');if(st)st.onclick=()=>go('settings')}
+function accountView(){
+  return screenHead('حسابي')+modeCard()+appCard()+trashCard()+shareCard()+`<div class="card">${feedbackRow()}</div>
+    <div class="acclinks"><a class="back" href="/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
+    <button class="back danger" id="logout" type="button">تسجيل الخروج</button></div>`}
+function bindAccount(){$('#sback').onclick=back;bindModeCard();bindAppCard();bindTrash();bindShareCard();
+  $('#logout').onclick=async()=>{
+    if(getQ().length&&!navigator.onLine)return toast('عندك قراءات لم تُرسل بعد. اتصل بالإنترنت أولاً ثم اخرج.');
+    await flushQueue();await disablePush();await sb.auth.signOut();clearLocal();clearOtp();setGset(null);A=null;G=null;USER=null;GROUPS=[];GSUM=[];NOTES=[];gAdd=false;OFF=null;PK=null;BOOTG=true;
+    AU={role:null,tab:'login',err:'',info:''};const n=curN();if(n>0){NAVP='hub';history.go(-n);return}try{history.replaceState({k:'hub',n:0},'')}catch(e){}VIEW='hub';render();scrollTo(0,0)}}
+function bnavDraw(un){let b=$('#bnav');if(!b){b=document.createElement('nav');b.id='bnav';b.setAttribute('aria-label','التنقل');document.body.appendChild(b)}
+  const on=!!A&&!recovery&&!loading;b.hidden=!on;document.body.classList.toggle('hasnav',on);if(!on)return;
+  const cur=VIEW==='notes'?'notes':VIEW==='account'?'account':'home';
+  b.innerHTML=[['home','🏠','الرئيسية'],['notes','🔔','التنبيهات'],['account','👤','حسابي']].map(([k,i,t])=>`<button type="button" data-bnav="${k}" ${cur===k?'aria-current="page"':''}><span class="bi" aria-hidden="true">${i}</span>${t}${k==='notes'&&un?`<span class="badge">${AR(un>9?'9+':un)}</span>`:''}</button>`).join('');
+  b.querySelectorAll('[data-bnav]').forEach(x=>x.onclick=()=>{const k=x.dataset.bnav;
+    if(k==='home'){if(VIEW==='hub'&&!PK)return scrollTo({top:0,behavior:'smooth'});return navHub()}
+    if(VIEW===k)return back();if(VIEW==='notes'||VIEW==='account'){try{history.replaceState({k,n:curN()},'')}catch(e){}VIEW=k;render();scrollTo(0,0);return}go(k)})}
 const THEMES=[{k:'auto',i:'◐',t:'تلقائي'},{k:'light',i:'☀',t:'فاتح'},{k:'dark',i:'☾',t:'داكن'}];
 let theme='auto';try{theme=localStorage.getItem('khatma-theme')||'auto'}catch(e){}
 function applyTheme(){const r=document.documentElement;if(theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',theme);
@@ -2697,7 +2963,7 @@ applyTheme();
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;loading=false;setTimeout(render,0)}});
 if(PJ&&!lsGet('sb-yiumqwysldbrszadizjo-auth-token'))AU={role:'member',tab:'register',err:'',info:''};
 restoreOtp();
-$('#brand').onclick=()=>{if(PK)return leavePK();if(A)goHome()};
+$('#brand').onclick=()=>{if(A)navHub()};
 $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(b)return openPK(b.dataset.pk);if(e.target.closest('#pk-back'))leavePK()});
 const prefetched=new Set();
 function prefetchWird(){prefetchTdb();try{
@@ -2709,10 +2975,11 @@ function prefetchWird(){prefetchTdb();try{
     ps.reduce((pr,p)=>pr.then(()=>loadPage4(p).catch(()=>{})),Promise.resolve())}
 }catch(e){}}
 // فتح فوري: اعرض آخر بيانات محفوظة، وحدّثها في الخلفية
+(()=>{const st=history.state;if(st&&st.k)VIEW=vOf(st.k);else if(lsGet('khatma-lastg')){try{history.replaceState({k:'hub',n:0},'');history.pushState({k:'glist',n:1},'');history.pushState({k:'home',n:2},'')}catch(e){}VIEW='home'}else{try{history.replaceState({k:'hub',n:0},'')}catch(e){}VIEW='hub';BOOTG=true}})();
 if(remember()&&!recovery&&restoreCache()){OFF=null;loading=false;DIAG.cached=true}
 render();refresh().then(async()=>{{const gp=lsGet('khatma-gpend');if(gp){if(A)await gDone();else{try{if(Date.now()-JSON.parse(gp).t>6e5)lsSet('khatma-gpend',null)}catch(e){lsSet('khatma-gpend',null)}}}}const idle=window.requestIdleCallback||(f=>setTimeout(f,1500));if(A)idle(()=>{prefetchWird();ensureText().catch(()=>{})})});resolvePJ();
-setInterval(()=>{if(A&&G&&!R&&!TR&&!busy&&VIEW==='home'&&document.visibilityState==='visible')refresh()},60000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&A&&!R&&!TR&&VIEW==='home')refresh()});
+setInterval(()=>{if(A&&!R&&!TR&&!busy&&(VIEW==='home'||VIEW==='hub'||VIEW==='glist')&&document.visibilityState==='visible')refresh()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&A&&!R&&!TR&&(VIEW==='home'||VIEW==='hub'||VIEW==='glist'))refresh()});
 })();
 </script>
 </body>

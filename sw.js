@@ -1,5 +1,5 @@
 // ختمة: عامل الخدمة (فتح سريع + العمل بدون إنترنت + الإشعارات)
-const CACHE = 'khatma-v15';
+const CACHE = 'khatma-v16';
 // ملفات ثابتة: اسمها فيه رقم إصدارها، فلا تتغير أبداً. تُحفظ في مخزن دائم لا يُمسح مع كل تحديث
 const STATIC = 'khatma-static-v1';
 const SB_LIB = '/supabase-2.117.3.js';

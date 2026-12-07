@@ -491,7 +491,8 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-04b'};
+const NEXTU=['almoazen401@gmail.com'];
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-04c'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -541,6 +542,7 @@ async function load(){
   PKS=st.pk||[];PKON=!!st.pk_on;
   if(!getMode())setMode(st.mode);
   A={u:st.profile.email,name:st.profile.name,role:st.mode,mid:me.id,owner:!!st.owner};
+  if(NEXTU.includes(String(A.u||'').toLowerCase())&&!location.pathname.startsWith('/next')){location.replace('/next/'+location.search+location.hash);return}
   GROUPS=st.groups||[];TRASH=st.trash||[];TDB_CAN=!!st.tdb_create;
   if(!PK&&!tabAvail(getTab()))setTab(getTab()==='tilawa'?'tadabbur':'tilawa');
   // مجموعة من النوع الآخر طُلبت صراحة (انضمام/اختيار): انتقل لتبويبها

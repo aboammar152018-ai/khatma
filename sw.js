@@ -1,5 +1,5 @@
 // ختمة: عامل الخدمة (فتح سريع + العمل بدون إنترنت + الإشعارات)
-const CACHE = 'khatma-v14';
+const CACHE = 'khatma-v15';
 // ملفات ثابتة: اسمها فيه رقم إصدارها، فلا تتغير أبداً. تُحفظ في مخزن دائم لا يُمسح مع كل تحديث
 const STATIC = 'khatma-static-v1';
 const SB_LIB = '/supabase-2.117.3.js';
@@ -72,6 +72,12 @@ self.addEventListener('fetch', (e) => {
   }
 
   // الصفحة: تفتح فوراً من النسخة المحفوظة، وتتحدث في الخلفية للمرة القادمة
+  // الواجهة التجريبية (/next/) لحسابات محددة: من الشبكة أولاً، وتُحفظ منفصلة عن الصفحة الرئيسية
+  if (r.mode === 'navigate' && u.origin === location.origin && u.pathname.startsWith('/next')) {
+    e.respondWith(caches.open(CACHE).then((c) => timed(fetch(r), 15000).then((res) => { if (res.ok) c.put('/next/', res.clone()); return res; })
+      .catch(() => c.match('/next/').then((h) => h || caches.match('/')))));
+    return;
+  }
   if (r.mode === 'navigate' && u.origin === location.origin && u.pathname !== '/privacy.html') {
     e.respondWith(caches.open(CACHE).then(async (c) => {
       const hit = (await c.match('/')) || (await caches.match('/'));

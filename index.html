@@ -538,7 +538,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script>
 (function(){
 const NEXTU=['almoazen401@gmail.com'];
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-07c'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-07d'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2822,7 +2822,7 @@ function hubCard(k){const S=GSUM.filter(s=>s.kind===k),n=S.length,I=S.map(s=>[s,
 const isNewUser=()=>!GSUM.length&&!(PKS||[]).length;
 function todayCard(){const rows=GSUM.map(s=>[s,gInfo(s)]).filter(([s,i])=>i.unread).sort((a,b)=>(a[1].dl||9e15)-(b[1].dl||9e15));
   const any=GSUM.some(s=>{const i=gInfo(s);return i.reader&&i.w});
-  if(!rows.length)return any&&GSUM.some(s=>{const i=gInfo(s);return i.reader&&i.w&&i.done})?`<div class="card today"><p style="margin:0">🌿 أتممت أوراد اليوم بحمد الله، تقبّل الله منك.</p></div>`:'';
+  if(!rows.length)return '';
   return `<div class="card today"><p class="h"><span>ورد اليوم</span><span class="chip wait">${AR(rows.length)}</span></p>
     ${rows.slice(0,6).map(([s,i])=>`<div class="trow"><span class="tt"><b>${esc(s.name)} <span class="tag">${s.kind==='tadabbur'?'تدبر':'تلاوة'}</span></b>
       <span class="sub">${esc(i.range)}${i.dl?` · <span class="${i.dl-Date.now()<3*H?'late':''}">${leftShort(i.dl)}</span>`:''}</span></span>
@@ -2872,7 +2872,7 @@ async function shareAyah(b){const a=AYAH;if(!a)return;const prev=TR;TR={t:ayahTo
 function bindAyah(){const x=$('#ay-x');if(x)x.onclick=()=>{lsSet('khatma-ayah-x',String(AYAH.day));render();toast('أُخفيت آية اليوم. تظهر آية جديدة غداً بإذن الله.')};
   const o=$('#ay-open');if(o)o.onclick=openAyahCard;const sh=$('#ay-share');if(sh)sh.onclick=()=>shareAyah(sh)}
 function hubView(){const ks=['tilawa','tadabbur'].filter(k=>tabAvail(k)),nu=isNewUser();
-  return `<div><h2>السلام عليكم يا ${esc(A.name)}</h2></div>${joinCard()}${pushBanner()}${nu&&!PJ?onbCard():todayCard()+adminAlerts()+ks.map(hubCard).join('')+ayahCard()+meCard()}${kahfCard()}${nu?'':pkCard()}${ownerRow()}`}
+  return `<div><h2>السلام عليكم يا ${esc(A.name)}</h2></div>${joinCard()}${pushBanner()}${nu&&!PJ?onbCard():todayCard()+adminAlerts()+ks.map(hubCard).join('')+ayahCard()}${kahfCard()}${nu?'':pkCard()}${ownerRow()}`}
 async function openGroupId(id,kind,then){setTab(kind);setSelGroup(id);comp={mode:'continue',pick:null};cancelOpen=false;tdbComp=null;tCancel=false;gAdd=false;
   if(!(G&&G.id===id)){loading=true;navTo('home');await refresh()}else navTo('home');scrollTo(0,0);if(then&&G&&G.id===id)then()}
 function bindHub(){bindJoinCard();bindPushBanner();bindKahf();bindOwnerRow();bindAyah();loadAyah();if(!isNewUser())maybeTour();

@@ -218,6 +218,7 @@ body.hasnav .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
 .today .trow .tt{flex:1;min-width:0}.today .trow .tt b{display:block;font-size:15.5px}.today .trow .tt .sub{font-size:13px}
 .today .trow .btn{flex:none;padding:9px 14px;font-size:14px}
 .today .late{color:var(--warn)}
+.alerts .h{align-items:center}.alerts .dx{border:0;background:var(--bg);border-radius:50%;width:30px;height:30px;font-size:14px;color:var(--muted);cursor:pointer}
 .alerts li{list-style:none}.alerts ul{margin:0;padding:0}
 .arow{display:flex;gap:10px;align-items:flex-start;width:100%;background:none;border:0;font:inherit;color:var(--ink);text-align:start;padding:10px 0;cursor:pointer;line-height:1.7}
 .alerts li+li .arow{border-top:1px solid var(--line)}.arow .ai{flex:none}.arow .go{margin-inline-start:auto;color:var(--muted)}
@@ -537,7 +538,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script>
 (function(){
 const NEXTU=['almoazen401@gmail.com'];
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-07b'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-07c'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1602,7 +1603,7 @@ function bindNotes(){
   const ra=$('#readall');if(ra)ra.onclick=async()=>{ra.disabled=true;
     const {error}=await sb.from('notifications').update({read:true}).eq('user_id',A.mid).eq('read',false);
     if(error){ra.disabled=false;return toast(errMsg(error))}
-    NOTES.forEach(n=>n.read=true);saveCache();render();toast('تم تحديد كل التنبيهات كمقروءة')};
+    NOTES.forEach(n=>n.read=true);dismissAlerts();saveCache();render();toast('تم تحديد كل التنبيهات كمقروءة')};
 }
 
 /* ---------- READER ---------- */
@@ -2809,7 +2810,7 @@ function gInfo(s){const w=s.w,td=s.kind==='tadabbur',reader=A.role!=='admin'||s.
   const kf=w.kf||(td?w.f:w.sr),pct=td?Math.round(100*Math.max(0,w.to-kf+1)/Math.max(1,(w.mx||w.to)-kf+1)):Math.round(100*Math.max(0,w.er-kf+1)/Math.max(1,240-kf+1));
   const range=td?(w.lf===w.lt?w.lf:`${w.lf} ← ${w.lt}`):`${ref(w.sa)} ← ${ref(w.ea)}`, reach=td?w.lt:ref(w.ea);
   return {w,reader,done,live,dl,unread:reader&&!done&&live&&!s.paused,pct:Math.min(100,pct),range,reach,mine:td?w.dm:0,all}}
-function leftShort(dl){const ms=dl-Date.now();if(ms<=0)return '';const h=Math.floor(ms/H),m=Math.floor(ms%H/60000);return h?`متبقٍ ${AR(h)} ${h>2&&h<11?'ساعات':'ساعة'}`:`متبقٍ ${AR(Math.max(1,m))} دقيقة`}
+function leftShort(dl){const ms=dl-Date.now();if(ms<=0)return '';const h=Math.floor(ms/H),m=Math.floor(ms%H/60000);return h===1?'متبقٍ ساعة':h===2?'متبقٍ ساعتان':h?`متبقٍ ${AR(h)} ${h>2&&h<11?'ساعات':'ساعة'}`:`متبقٍ ${AR(Math.max(1,m))} دقيقة`}
 function hubCard(k){const S=GSUM.filter(s=>s.kind===k),n=S.length,I=S.map(s=>[s,gInfo(s)]),un=I.filter(([s,i])=>i.unread);
   let sub;
   if(!n)sub=k==='tadabbur'?(A.role==='admin'?'ابدأ ختمة تدبر لك ولأحبابك':'انضم لختمة تدبر بالكود أو الرابط'):(A.role==='admin'?'أنشئ مجموعتك الأولى':'انضم لمجموعة بالكود أو الرابط');
@@ -2826,13 +2827,20 @@ function todayCard(){const rows=GSUM.map(s=>[s,gInfo(s)]).filter(([s,i])=>i.unre
     ${rows.slice(0,6).map(([s,i])=>`<div class="trow"><span class="tt"><b>${esc(s.name)} <span class="tag">${s.kind==='tadabbur'?'تدبر':'تلاوة'}</span></b>
       <span class="sub">${esc(i.range)}${i.dl?` · <span class="${i.dl-Date.now()<3*H?'late':''}">${leftShort(i.dl)}</span>`:''}</span></span>
       <button class="btn btn-main" data-rnow="${s.id}" data-rk="${s.kind}">${s.kind==='tadabbur'&&i.mine?'أكمل':'ابدأ القراءة'}</button></div>`).join('')}</div>`}
-function adminAlerts(){if(A.role!=='admin')return '';const today=new Date().toDateString(),out=[];
-  GSUM.filter(s=>s.adm).forEach(s=>{const i=gInfo(s);
-    if(s.paused)out.push([s,'🌿',`«${esc(s.name)}»: اكتملت الختمة. اختر كيف تبدأ الختمة التالية.`]);
-    else if(!s.auto&&s.mem&&!(i.w&&(i.live||new Date(i.w.at).toDateString()===today)))out.push([s,'📌',`«${esc(s.name)}»: لم يُنشر ورد اليوم.`]);
-    else if(i.w&&i.live&&s.mem&&s.w.dn<s.mem)out.push([s,'⏳',`«${esc(s.name)}»: لم يُتمّ الورد بعد ${AR(s.mem-s.w.dn)} من ${AR(s.mem)}${i.dl?` · ${leftShort(i.dl)}`:''}.`])});
-  if(!out.length)return '';
-  return `<div class="card alerts"><p class="h"><span>تنبيهات المشرف</span></p><ul>${out.slice(0,6).map(([s,ic,t])=>`<li><button type="button" class="arow" data-aopen="${s.id}" data-rk="${s.kind}"><span class="ai" aria-hidden="true">${ic}</span><span>${t}</span><span class="go" aria-hidden="true">‹</span></button></li>`).join('')}</ul></div>`}
+// تنبيهات المشرف: الضرورية فقط، وزر ✕ يخفيها (وكذلك «تحديد الكل كمقروء» في التنبيهات) حتى يأتي تنبيه جديد
+const ADIS_K='khatma-adis';
+function adisGet(){try{return JSON.parse(lsGet(ADIS_K)||'{}')}catch(e){return {}}}
+function alertList(){if(!A||A.role!=='admin')return [];const out=[];
+  GSUM.filter(s=>s.adm).forEach(s=>{const i=gInfo(s),w=s.w;
+    if(s.paused)out.push({k:`${s.id}:p:${s.kh}`,s,ic:'🌿',t:`«${esc(s.name)}»: اكتملت الختمة، والنشر متوقف حتى تختار كيف تبدأ الختمة التالية.`});
+    else if(w&&!i.live&&!s.auto)out.push({k:`${s.id}:l:${w.id}`,s,ic:'📌',t:`«${esc(s.name)}»: انتهى وقت الورد السابق ولم يُنشر الجديد.`});
+    else if(w&&i.live&&i.dl&&i.dl-Date.now()<3*H&&s.mem&&w.dn<s.mem)out.push({k:`${s.id}:d:${w.id}`,s,ic:'⏳',t:`«${esc(s.name)}»: ${leftShort(i.dl)}، ولم يُتمّه ${AR(s.mem-w.dn)} من ${AR(s.mem)}.`})});
+  const d=adisGet();return out.filter(a=>!d[a.k])}
+function dismissAlerts(){const d=adisGet(),now=Date.now();alertList().forEach(a=>d[a.k]=now);
+  Object.keys(d).forEach(k=>{if(now-d[k]>14*864e5)delete d[k]});lsSet(ADIS_K,JSON.stringify(d))}
+function adminAlerts(){const L=alertList();if(!L.length)return '';
+  return `<div class="card alerts"><p class="h"><span>تنبيهات المشرف</span><button type="button" class="dx" id="al-x" aria-label="إغلاق التنبيهات" title="إغلاق">✕</button></p><ul>${L.slice(0,3).map(a=>`<li><button type="button" class="arow" data-aopen="${a.s.id}" data-rk="${a.s.kind}"><span class="ai" aria-hidden="true">${a.ic}</span><span>${a.t}</span><span class="go" aria-hidden="true">‹</span></button></li>`).join('')}</ul>
+    ${L.length>3?`<p class="sub" style="margin:4px 0 0">و${AR(L.length-3)} ${L.length-3===1?'تنبيه آخر':L.length-3===2?'تنبيهان آخران':'تنبيهات أخرى'}</p>`:''}</div>`}
 function meCard(){const m=ME,n=m?(m.wirds||0)+(m.tw||0):0;if(!n)return '';
   return `<div class="card mestats"><p style="margin:0;font-size:15.5px">📖 قرأت ${numW(n)} بحمد الله، تقبّل الله منك.</p></div>`}
 function onbCard(){return `<div class="card"><h2>أهلاً بك في «ختمة» 🌿</h2><p class="sub" style="margin:4px 0 12px">اقرأ وِردك من القرآن كل يوم مع أهلك وأصحابك، أو وحدك. كيف تحب أن تبدأ؟</p>
@@ -2871,6 +2879,7 @@ function bindHub(){bindJoinCard();bindPushBanner();bindKahf();bindOwnerRow();bin
   document.querySelectorAll('[data-rnow]').forEach(b=>b.onclick=()=>openGroupId(b.dataset.rnow,b.dataset.rk,()=>{
     if(G.kind==='tadabbur'){const w=tCur();if(w)openTopic(tRange(w).find(x=>!tReadBy(w,x,A.mid))||w.f)}else{const w=cur();if(w)openReader(w)}}));
   document.querySelectorAll('[data-aopen]').forEach(b=>b.onclick=()=>openGroupId(b.dataset.aopen,b.dataset.rk));
+  const ax=$('#al-x');if(ax)ax.onclick=()=>{dismissAlerts();render()};
   const oj=$('#ob-join');if(oj)oj.onclick=()=>{OBJ=!OBJ;render();const i=$('#ob-code');if(i)i.focus()};
   const og=$('#ob-go');if(og)og.onclick=async()=>{const v=$('#ob-code').value.trim();if(!v)return $('#ob-code').focus();og.disabled=true;
     const {data,error}=await sb.rpc('join_group',{p_code:normCode(v)});

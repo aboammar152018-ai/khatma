@@ -235,6 +235,9 @@ body.hasnav .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
 .dayah .dq{font-family:var(--f-hafs);font-size:24px;line-height:2.1;margin:2px 0 8px;text-align:center;color:var(--ink)}
 .dayah .dk{background:var(--gold-soft);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.85}.dayah .dk b{color:var(--gold);display:block;font-size:13px}
 .tbub #t-next{white-space:nowrap}.tbub .tcount{font-size:13px}
+.pkmini{padding:4px 16px}.pkline{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;font:inherit;color:var(--ink);text-align:start;padding:12px 0;cursor:pointer}
+.pkline+.pkline{border-top:1px solid var(--line)}.pkline .grow{flex:1}.pkline .pkgo{color:var(--lapis);font-weight:600;font-size:14px}
+.dayah.mini{padding:4px 16px}.ayline{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;font:inherit;color:var(--ink);text-align:start;padding:12px 0;cursor:pointer}.ayline .grow{flex:1}.ayline .sub{font-size:13px}
 .acclinks{display:flex;flex-direction:column;align-items:center;gap:14px}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:50%;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);
   padding:10px 18px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.2);transition:opacity .25s}
@@ -538,7 +541,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script>
 (function(){
 const NEXTU=['almoazen401@gmail.com'];
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-07d'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-07e'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2633,7 +2636,7 @@ const HUBSTEPS=adm=>[
   {view:'hub',sel:'.hub',t:'ختماتك',d:'لكل نوع من الختمات كارت هنا: التلاوة والتدبر. اضغطه لترى مجموعاتك وحال الورد في كل منها.'},
   {view:'hub',sel:'.today',t:'ورد اليوم',d:'أورادك التي لم تقرأها من كل المجموعات في مكان واحد، وتبدأ القراءة منه بضغطة.'},
   ...(adm?[{view:'hub',sel:'.alerts',t:'تنبيهات المشرف',d:'ما يحتاج انتباهك في مجموعاتك: ختمة اكتملت، أو ورد لم يُنشر، أو أعضاء لم يُتمّوا الورد.'}]:[]),
-  {view:'hub',sel:'.dayah',t:'آية للتدبر',d:'آية كل يوم مع هداية من هداياتها. اقرأ بطاقتها كاملة أو شاركها، أو أخفِها حتى الغد.'},
+  {view:'hub',sel:'.dayah',t:'آية للتدبر',d:'آية كل يوم للتدبر. اضغطها لتظهر مع هداية من هداياتها، ثم اقرأ بطاقتها كاملة أو شاركها.'},
   {view:'hub',sel:'#pkcard',t:'ختمتي',d:'ختمة خاصة بك وحدك، بالمقدار والوقت الذي يناسبك.'},
   {view:'hub',sel:'#bnav',t:'الشريط السفلي',d:'«الرئيسية» تعيدك إلى هنا، و«التنبيهات» لكل ما يصلك، و«حسابي» فيه اسمك ووضع المشرف أو العضو والمشاركة والجولة التعريفية وتسجيل الخروج.'},
   {view:'home',sel:'.gtabs',t:'داخل المجموعة',d:adm?'تبويبات أعلى الشاشة: الورد، والترتيب، والأوراد السابقة، و«الإدارة» للمتابعة والنشر والدعوة.':'تبويبات أعلى الشاشة: الورد، والترتيب، والأوراد السابقة.'}];
@@ -2746,11 +2749,9 @@ addEventListener('error',e=>reportError(e.message,{src:String(e.filename||'').sp
 addEventListener('unhandledrejection',e=>reportError(e.reason&&(e.reason.message||e.reason)));
 
 /* ---------- SHELL ---------- */
-function pkCard(){if(!A||PK||!PKON)return '';const f=k=>PKS.find(p=>p.kind===k),has=k=>!!f(k);
-  const row=(k,t)=>{const x=f(k),sub=x&&x.a?`${k==='tilawa'?'الأوراد المتمّة':'الموضوعات المقروءة'}: ${AR(x.d)} من ${AR(x.a)}`:(x?'لم تُنشر أوراد بعد':'ابدأ ختمتك الخاصة');
-    return `<button type="button" class="pkrow" data-pk="${k}"><span class="pkt"><b>${t}</b><small>${sub}</small></span><span class="pkgo" aria-hidden="true">${x?'فتح':'بدء'} ‹</span></button>`};
-  return `<div class="card pkc" id="pkcard"><h2 class="pkh">ختمتي</h2>
-    <div class="pkrows">${row('tilawa','ختمة تلاوة')}${TDB_CAN?row('tadabbur','ختمة تدبر'):''}</div></div>`}
+function pkCard(){if(!A||PK||!PKON)return '';const f=k=>PKS.find(p=>p.kind===k);
+  const row=(k,t)=>{const x=f(k);return `<button type="button" class="pkline" data-pk="${k}"><span aria-hidden="true">${k==='tilawa'?'📖':'💡'}</span><span class="grow"><b>ختمتي</b> · ${t}</span><span class="pkgo" aria-hidden="true">${x?'فتح':'بدء'} ‹</span></button>`};
+  return `<div class="card pkmini" id="pkcard">${row('tilawa','تلاوة')}${TDB_CAN?row('tadabbur','تدبر'):''}</div>`}
 const pkHead=()=>`<div class="gbar"><button class="back" id="pk-back" type="button">› الرئيسية</button><span class="ghr"><span class="sub">ختمتي · ${G.kind==='tadabbur'?'تدبر':'تلاوة'}</span><button class="btn btn-ghost sm" id="g-set" type="button">⚙ الإعدادات</button></span></div>`;
 const pkMsgKey=()=>'khatma-pkmsg-'+(USER?USER.id:'');
 function pkDue(){const t=+(lsGet(pkMsgKey())||0);return !t||(!GROUPS.length&&Date.now()-t>7*864e5)}
@@ -2815,8 +2816,7 @@ function hubCard(k){const S=GSUM.filter(s=>s.kind===k),n=S.length,I=S.map(s=>[s,
   let sub;
   if(!n)sub=k==='tadabbur'?(A.role==='admin'?'ابدأ ختمة تدبر لك ولأحبابك':'انضم لختمة تدبر بالكود أو الرابط'):(A.role==='admin'?'أنشئ مجموعتك الأولى':'انضم لمجموعة بالكود أو الرابط');
   else if(un.length)sub=`${grpWord(k,n)} · ورد «${esc(un[0][0].name)}» لم ${k==='tadabbur'?'يكتمل':'يُقرأ'} بعد`;
-  else if(I.some(([s,i])=>i.reader&&i.w&&i.done))sub=`${grpWord(k,n)} · أتممت ورد${n>1?' كل المجموعات':' اليوم'} ✓`;
-  else{const a=I.find(([s,i])=>i.w&&s.mem);sub=a?`${grpWord(k,n)} · «${esc(a[0].name)}»: أتمّ ${AR(a[0].w.dn)} من ${AR(a[0].mem)}`:grpWord(k,n)}
+  else sub=grpWord(k,n);
   return `<button type="button" class="hub${k==='tadabbur'?' td':''}" data-hub="${k}"><span class="ic" aria-hidden="true">${k==='tadabbur'?'💡':'📖'}</span>
     <span class="ht"><b>${kindName(k)}</b>${un.length?`<span class="hbadge">${un.length>1?AR(un.length)+' أوراد':'ورد جديد'}</span>`:''}<span class="sub">${sub}</span></span><span class="go" aria-hidden="true">‹</span></button>`}
 const isNewUser=()=>!GSUM.length&&!(PKS||[]).length;
@@ -2857,7 +2857,9 @@ async function loadAyah(){if(ayahBusy||ayahFresh()||!navigator.onLine||!A)return
   try{const {data,error}=await sb.rpc('daily_ayah');if(!error&&data&&data.q){AYAH={...data,got:new Date().toDateString()};lsSet('khatma-ayah',JSON.stringify(AYAH));if(VIEW==='hub'&&!R&&!TR)render()}}catch(e){}ayahBusy=false}
 const ayahRef=a=>{const sn=String(a.label||'').replace(/^سورة\s+/,'').split(/\s+/)[0],nums=String(a.lbl||'').split(/\s+/).slice(1).join(' ');return `${sn} ${nums}`.trim()};
 const ayahTopic=a=>({n:a.t,t:a.title,l:a.label,r:a.r||1,c:1});
+let AYOPEN=false;
 function ayahCard(){const a=AYAH;if(!a||!a.q||lsGet('khatma-ayah-x')===String(a.day))return '';
+  if(!AYOPEN)return `<div class="card dayah mini"><button type="button" class="ayline" id="ay-more"><span aria-hidden="true">🌿</span><span class="grow"><b>آية اليوم للتدبر</b> <span class="sub">· ${esc(ayahRef(a))}</span></span><span class="sub" aria-hidden="true">▾</span></button></div>`;
   return `<div class="card dayah"><p class="h"><span>🌿 آية للتدبر · اليوم</span><span style="display:flex;gap:10px;align-items:center"><span class="sub">${esc(ayahRef(a))}</span><button type="button" class="dx" id="ay-x" aria-label="إخفاء آية اليوم" title="إخفاء حتى الغد">✕</button></span></p>
     <p class="dq">${esc(a.q)}</p>
     ${a.h?`<div class="dk"><b>من هدايات ${/الآية\s/.test(a.lbl||'')?'الآية':'الآيات'}</b>${escQ(a.h)}</div>`:''}
@@ -2869,7 +2871,7 @@ async function openAyahCard(){const a=AYAH;if(!a||opening)return;opening=true;le
   history.pushState({k:'tread',n:curN()+1},'');drawTR();wake()}
 async function shareAyah(b){const a=AYAH;if(!a)return;const prev=TR;TR={t:ayahTopic(a),cards:[{lbl:a.lbl,q:a.q,h:a.h?[a.h]:[]}],i:0};
   try{await shareTCard(b)}finally{TR=prev;b.disabled=false}}
-function bindAyah(){const x=$('#ay-x');if(x)x.onclick=()=>{lsSet('khatma-ayah-x',String(AYAH.day));render();toast('أُخفيت آية اليوم. تظهر آية جديدة غداً بإذن الله.')};
+function bindAyah(){const mo=$('#ay-more');if(mo)mo.onclick=()=>{AYOPEN=true;render();const c=$('.dayah');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})};const x=$('#ay-x');if(x)x.onclick=()=>{lsSet('khatma-ayah-x',String(AYAH.day));render();toast('أُخفيت آية اليوم. تظهر آية جديدة غداً بإذن الله.')};
   const o=$('#ay-open');if(o)o.onclick=openAyahCard;const sh=$('#ay-share');if(sh)sh.onclick=()=>shareAyah(sh)}
 function hubView(){const ks=['tilawa','tadabbur'].filter(k=>tabAvail(k)),nu=isNewUser();
   return `<div><h2>السلام عليكم يا ${esc(A.name)}</h2></div>${joinCard()}${pushBanner()}${nu&&!PJ?onbCard():todayCard()+adminAlerts()+ks.map(hubCard).join('')+ayahCard()}${kahfCard()}${nu?'':pkCard()}${ownerRow()}`}

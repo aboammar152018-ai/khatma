@@ -560,6 +560,7 @@ body.ctx-on{overflow:hidden}
 .cr.ok{border-inline-start:4px solid var(--ok)}.cr.no{border-inline-start:4px solid var(--warn)}
 .cr-a{margin:6px 0 0;font-size:14.5px;line-height:1.8}.cr-a span{display:inline-block;font-size:12px;color:var(--muted);margin-inline-end:8px}.cr-a.ok{color:var(--ok)}
 .cr-w{margin:8px 0 0;line-height:1.8}.cr-rep{margin-top:10px;font-size:12.5px}
+.ctj-pay label{display:flex;align-items:center;gap:8px;font-size:15px;padding:6px 0}.ctj-pay input{width:20px;height:20px;flex:none;accent-color:var(--lapis)}
 </style>
 </head>
 <body>
@@ -580,7 +581,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-12a'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-12b'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2814,11 +2815,13 @@ const ctIs=()=>!!(CT&&G&&G.id===CT.gid&&!G.personal);
 const ctL=k=>(CT&&CT.labels&&CT.labels[k])||'';
 const ctDays=d=>Math.round((Date.parse(d)-Date.parse(CT.ld))/864e5);
 const ctDw=n=>n===1?'يوم واحد':n===2?'يومين':n<=10?`${AR(n)} أيام`:`${AR(n)} يوماً`;
+const CT_PAY=[['instapay','إنستاباي'],['wallet','محفظة إلكترونية'],['both','الاثنان']],ctPay=v=>(CT_PAY.find(x=>x[0]===v)||[,''])[1];
 const CT_ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
 const ctMs=ms=>{const s=Math.round((ms||0)/1000);return AR(Math.floor(s/60))+':'+AR(String(s%60).padStart(2,'0'))};
 function ctErr(e){const m=(e&&e.message||'').toLowerCase();
   if(m.includes('bad name'))return 'الاسم يكون ثنائياً على الأقل، وكل كلمة حرفان فأكثر.';
   if(m.includes('bad phone'))return 'رقم الهاتف غير صحيح.';
+  if(m.includes('bad pay')||m.includes('pay required'))return 'اختر نوع الرقم: إنستاباي أو محفظة إلكترونية أو الاثنان.';
   if(m.includes('phone used'))return 'هذا الرقم مسجّل في المسابقة بحساب آخر.';
   if(m.includes('must agree'))return 'الموافقة على الشروط مطلوبة للاشتراك.';
   if(m.includes('signup closed'))return 'انتهى موعد الاشتراك في المسابقة.';
@@ -2855,20 +2858,22 @@ function bindCtCard(){const j=$('#ct-join');if(j)j.onclick=ctJoinSheet;const o=$
 function ctJoinSheet(){if(!CT)return;
   $('#layer').innerHTML=`<div class="modal"><div class="dlg ctj"><div class="big">${esc(CT.name)}</div>
     <div class="field"><label for="cj-n">الاسم ثنائياً</label><input type="text" id="cj-n" maxlength="40" autocomplete="name" value="${esc((CT.entry&&CT.entry.name)||'')}"></div>
-    <div class="field"><label for="cj-p">رقم الهاتف</label><input type="tel" id="cj-p" maxlength="20" inputmode="tel" dir="ltr" autocomplete="tel"></div>
+    <div class="field"><label for="cj-p">رقم الهاتف</label><input type="tel" id="cj-p" maxlength="20" inputmode="tel" dir="ltr" autocomplete="tel"><span class="sub">لإرسال الجوائز للفائزين</span></div>
+    <div class="field ctj-pay" role="radiogroup" aria-labelledby="cj-pl"><span class="lbl" id="cj-pl">هذا الرقم عليه:</span>${CT_PAY.map(([v,t])=>`<label><input type="radio" name="cj-pay" value="${v}"${CT.entry&&CT.entry.pay===v?' checked':''}><span>${t}</span></label>`).join('')}</div>
     <ul class="ctj-t">
       <li>اشتراك واحد لكل شخص ولكل رقم هاتف.</li>
       <li>المادة: سورة الفاتحة والجزء الأول من سورة البقرة (${AR(CT.total)} موضوعاً في ختمة التدبر).</li>
       <li>الامتحان النهائي ${ctL('exam')}: ${AR(CT.count)} سؤالاً في ${AR(CT.minutes)} دقيقة، محاولة واحدة، وآخر دخول ١١:٣٠ مساءً بتوقيت مصر.</li>
       <li>الترتيب بالدرجة، وعند التساوي يتقدّم الأسرع.</li>
       <li>جوائز تشجيعية رمزية للعشرة الأوائل، وشهادة مشاركة لكل من أدّى الامتحان.</li>
-      <li>رقم الهاتف لا يراه إلا إدارة المسابقة للتواصل مع الفائزين، ويُحذف بعد تسليم الجوائز.</li></ul>
+      <li>رقم الهاتف لا يراه إلا إدارة المسابقة لإرسال الجوائز للفائزين، ويُحذف بعد تسليم الجوائز.</li></ul>
     <label class="ctj-ag"><input type="checkbox" id="cj-a"><span>أوافق على شروط المسابقة</span></label>
     <button class="btn btn-main" id="cj-go">اشتراك</button><button class="back" id="cj-x">إلغاء</button></div></div>`;
   $('#cj-x').onclick=()=>{$('#layer').innerHTML=''};
   const go=$('#cj-go');go.onclick=async()=>{const n=$('#cj-n').value.trim(),p=$('#cj-p').value.trim();
-    if(!n)return $('#cj-n').focus();if(!p)return $('#cj-p').focus();if(!$('#cj-a').checked)return toast('الموافقة على الشروط مطلوبة للاشتراك.');
-    go.disabled=true;const {data,error}=await sb.rpc('contest_join',{p_name:n,p_phone:p,p_agree:true});
+    const py=document.querySelector('input[name="cj-pay"]:checked');
+    if(!n)return $('#cj-n').focus();if(!p)return $('#cj-p').focus();if(!py)return toast('اختر نوع الرقم: إنستاباي أو محفظة إلكترونية أو الاثنان.');if(!$('#cj-a').checked)return toast('الموافقة على الشروط مطلوبة للاشتراك.');
+    go.disabled=true;const {data,error}=await sb.rpc('contest_join',{p_name:n,p_phone:p,p_agree:true,p_pay:py.value});
     if(error){go.disabled=false;return toast(ctErr(error))}
     CT=data||CT;$('#layer').innerHTML='';toast('تم اشتراكك، بارك الله فيك');openGroupId(CT.gid,'tadabbur')}}
 
@@ -3062,21 +3067,21 @@ async function ctCert(k){try{
 // ---- لوحة المسابقة (للمالك) ----
 async function ctLoadOwner(){const {data,error}=await sb.rpc('contest_owner');if(error){toast(ctErr(error));return navTo('hub')}CO=data||{};if(VIEW==='cowner')render()}
 function ctOwnerView(){if(!CO)return screenHead('لوحة المسابقة')+'<div class="card"><p class="sub" style="margin:0">جارٍ التحميل…</p></div>';
-  const E=CO.entries||[],Rk=CO.rank||[],Rp=CO.reports||[],S=CO.stats||[],ph=p=>`<span dir="ltr" class="num">${esc(p)}</span>`;
+  const E=CO.entries||[],Rk=CO.rank||[],Rp=CO.reports||[],S=CO.stats||[],ph=(p,y)=>`<span dir="ltr" class="num">${esc(p)}</span>${y?` · ${ctPay(y)}`:''}`;
   return screenHead('لوحة المسابقة')+`
   <div class="card"><p class="h"><span>${esc(CO.name||'')}</span><span class="chip ${CO.published?'ok':'wait'}">${CO.published?'منشورة':'غير منشورة'}</span></p>
     <div class="stats"><div class="stat"><b class="num">${AR(E.length)}</b><span>مشترك</span></div><div class="stat"><b class="num">${AR(Rk.length)}</b><span>سلّم النهائي</span></div><div class="stat"><b class="num">${AR(CO.running||0)}</b><span>يؤدي الآن</span></div></div>
     <div class="row" style="margin-top:12px"><button class="btn btn-ghost sm" id="co-c1">معاينة شهادة تقدير</button><button class="btn btn-ghost sm" id="co-c2">معاينة شهادة مشاركة</button></div></div>
   <div class="card"><p class="h"><span>الترتيب في الامتحان النهائي</span>${Rk.length?'<button class="btn btn-ghost sm" id="co-cp">نسخ العشرة الأوائل</button>':''}</p>
-    ${Rk.length?`<ul class="list">${Rk.map(r=>`<li><span class="av">${AR(r.rk)}</span><span class="grow"><span class="name">${esc(r.name)}</span><br><span class="sub">${ph(r.phone)} · ${ctMs(r.ms)}${r.auto?' · سُلّم تلقائياً':''}</span></span><span class="pts num">${AR(r.score)}/${AR(r.total)}</span></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">لا توجد نتائج بعد.</p>'}
+    ${Rk.length?`<ul class="list">${Rk.map(r=>`<li><span class="av">${AR(r.rk)}</span><span class="grow"><span class="name">${esc(r.name)}</span><br><span class="sub">${ph(r.phone,r.pay)} · ${ctMs(r.ms)}${r.auto?' · سُلّم تلقائياً':''}</span></span><span class="pts num">${AR(r.score)}/${AR(r.total)}</span></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">لا توجد نتائج بعد.</p>'}
     <button class="btn ${CO.results?'btn-ghost':'btn-main'}" id="co-res" style="width:100%;margin-top:12px" ${CO.results?'disabled':''}>${CO.results?'✓ أُعلنت النتيجة':'إعلان النتيجة'}</button></div>
-  <div class="card"><p class="h"><span>المشتركون</span></p>${E.length?`<ul class="list">${E.map(e=>`<li><span class="grow"><span class="name">${esc(e.name)}</span><br><span class="sub">${ph(e.phone)} · قرأ ${AR(e.reads)} من ${AR(CT?CT.total:19)}${e.pn?` · تجريبي ${AR(e.pn)}، أعلى ${AR(e.pb)}`:''}</span></span></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">لا يوجد مشتركون بعد.</p>'}</div>
+  <div class="card"><p class="h"><span>المشتركون</span></p>${E.length?`<ul class="list">${E.map(e=>`<li><span class="grow"><span class="name">${esc(e.name)}</span><br><span class="sub">${ph(e.phone,e.pay)} · قرأ ${AR(e.reads)} من ${AR(CT?CT.total:19)}${e.pn?` · تجريبي ${AR(e.pn)}، أعلى ${AR(e.pb)}`:''}</span></span></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">لا يوجد مشتركون بعد.</p>'}</div>
   <div class="card"><p class="h"><span>البلاغات عن الأسئلة</span><span>${AR(Rp.length)}</span></p>${Rp.length?`<ul class="list">${Rp.map(r=>`<li><span class="grow"><span class="name">${r.bank==='practice'?'تجريبي':r.bank==='final'?'نهائي':'احتياطي'} · سؤال ${AR(r.qno)}</span> <span class="chip ${r.ok?'ok':'wait'}">${r.ok?'أجاب صحيحاً':'أجاب خطأ'}</span><br><span class="sub">${esc(r.q)}</span>${r.note?`<br>«${esc(r.note)}»`:''}<br><span class="sub">${esc(r.name||'')} · ${ago(Date.parse(r.t))}</span></span></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">لا توجد بلاغات.</p>'}</div>
   <div class="card"><p class="h"><span>أكثر أسئلة التجريبي خطأً</span></p>${S.length?`<ul class="list">${S.map(s=>`<li><span class="grow"><span class="name">سؤال ${AR(s.no)}</span><br><span class="sub">${esc(s.q)}</span></span><span class="pts num">${AR(s.wrong)}/${AR(s.n)}</span></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">لا توجد بيانات بعد.</p>'}</div>
   ${CO.published?'<div class="card"><div class="row"><span class="grow"><b>إشعار الإطلاق</b><br><span class="sub">يصل لكل مستخدمي التطبيق مرة واحدة</span></span><button class="btn btn-ghost sm" id="co-ln">إرسال</button></div></div>':''}`}
 function bindCtOwner(){const b=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};b('sback',back);
   const nm=(CT&&CT.entry&&CT.entry.name)||(A&&A.name)||'';b('co-c1',()=>ctCert({name:nm,rank:1}));b('co-c2',()=>ctCert({name:nm,rank:null}));
-  b('co-cp',async()=>{const t=(CO.rank||[]).filter(r=>r.rk<=10).map(r=>`${r.rk} - ${r.name} - ${r.phone} - ${r.score}/${r.total}`).join('\n');try{await navigator.clipboard.writeText(t);toast('نُسخت أسماء العشرة الأوائل وأرقامهم')}catch(e){toast('تعذّر النسخ')}});
+  b('co-cp',async()=>{const t=(CO.rank||[]).filter(r=>r.rk<=10).map(r=>`${r.rk} - ${r.name} - ${r.phone} (${ctPay(r.pay)}) - ${r.score}/${r.total}`).join('\n');try{await navigator.clipboard.writeText(t);toast('نُسخت أسماء العشرة الأوائل وأرقامهم')}catch(e){toast('تعذّر النسخ')}});
   const ask=(txt,lbl,fn)=>{$('#layer').innerHTML=`<div class="modal"><div class="dlg"><div class="sub">${txt}</div><button class="btn btn-main" id="ow-ok">${lbl}</button><button class="back" id="ow-no">إلغاء</button></div></div>`;
     $('#ow-no').onclick=()=>{$('#layer').innerHTML=''};$('#ow-ok').onclick=async e=>{e.currentTarget.disabled=true;await fn();$('#layer').innerHTML=''}};
   b('co-res',()=>ask(CO.published?'تظهر النتيجة والشهادات للمشتركين، ويصل لكل من أدّى الامتحان إشعار بمركزه أو برسالة شكر.':'المسابقة غير منشورة، فالإشعار يصلك أنت فقط للتجربة.','إعلان النتيجة',async()=>{const {data,error}=await sb.rpc('contest_publish_results');if(error)return toast(ctErr(error));toast(`أُعلنت النتيجة · ${AR(data||0)} إشعار`);await ctReload();ctLoadOwner()}));

@@ -581,7 +581,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-12b'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-12c'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2815,12 +2815,14 @@ const ctIs=()=>!!(CT&&G&&G.id===CT.gid&&!G.personal);
 const ctL=k=>(CT&&CT.labels&&CT.labels[k])||'';
 const ctDays=d=>Math.round((Date.parse(d)-Date.parse(CT.ld))/864e5);
 const ctDw=n=>n===1?'يوم واحد':n===2?'يومين':n<=10?`${AR(n)} أيام`:`${AR(n)} يوماً`;
+const CT_EGM='يُقبل رقم موبايل مصري فقط: ١١ رقماً يبدأ بـ ٠١.',ctEg=p=>{let d=String(p).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/\D/g,'');if(/^0020/.test(d))d=d.slice(4);else if(/^20\d{10}$/.test(d))d=d.slice(2);return /^01[0125]\d{8}$/.test(d)};
 const CT_PAY=[['instapay','إنستاباي'],['wallet','محفظة إلكترونية'],['both','الاثنان']],ctPay=v=>(CT_PAY.find(x=>x[0]===v)||[,''])[1];
 const CT_ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
 const ctMs=ms=>{const s=Math.round((ms||0)/1000);return AR(Math.floor(s/60))+':'+AR(String(s%60).padStart(2,'0'))};
 function ctErr(e){const m=(e&&e.message||'').toLowerCase();
   if(m.includes('bad name'))return 'الاسم يكون ثنائياً على الأقل، وكل كلمة حرفان فأكثر.';
   if(m.includes('bad phone'))return 'رقم الهاتف غير صحيح.';
+  if(m.includes('egypt phone only'))return CT_EGM;
   if(m.includes('bad pay')||m.includes('pay required'))return 'اختر نوع الرقم: إنستاباي أو محفظة إلكترونية أو الاثنان.';
   if(m.includes('phone used'))return 'هذا الرقم مسجّل في المسابقة بحساب آخر.';
   if(m.includes('must agree'))return 'الموافقة على الشروط مطلوبة للاشتراك.';
@@ -2858,9 +2860,10 @@ function bindCtCard(){const j=$('#ct-join');if(j)j.onclick=ctJoinSheet;const o=$
 function ctJoinSheet(){if(!CT)return;
   $('#layer').innerHTML=`<div class="modal"><div class="dlg ctj"><div class="big">${esc(CT.name)}</div>
     <div class="field"><label for="cj-n">الاسم ثنائياً</label><input type="text" id="cj-n" maxlength="40" autocomplete="name" value="${esc((CT.entry&&CT.entry.name)||'')}"></div>
-    <div class="field"><label for="cj-p">رقم الهاتف</label><input type="tel" id="cj-p" maxlength="20" inputmode="tel" dir="ltr" autocomplete="tel"><span class="sub">لإرسال الجوائز للفائزين</span></div>
+    <div class="field"><label for="cj-p">رقم الهاتف</label><input type="tel" id="cj-p" maxlength="20" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx"><span class="sub">موبايل مصري، لإرسال الجوائز للفائزين</span></div>
     <div class="field ctj-pay" role="radiogroup" aria-labelledby="cj-pl"><span class="lbl" id="cj-pl">هذا الرقم عليه:</span>${CT_PAY.map(([v,t])=>`<label><input type="radio" name="cj-pay" value="${v}"${CT.entry&&CT.entry.pay===v?' checked':''}><span>${t}</span></label>`).join('')}</div>
     <ul class="ctj-t">
+      <li>المسابقة للمقيمين في مصر، ويُقبل رقم موبايل مصري فقط.</li>
       <li>اشتراك واحد لكل شخص ولكل رقم هاتف.</li>
       <li>المادة: سورة الفاتحة والجزء الأول من سورة البقرة (${AR(CT.total)} موضوعاً في ختمة التدبر).</li>
       <li>الامتحان النهائي ${ctL('exam')}: ${AR(CT.count)} سؤالاً في ${AR(CT.minutes)} دقيقة، محاولة واحدة، وآخر دخول ١١:٣٠ مساءً بتوقيت مصر.</li>
@@ -2872,7 +2875,7 @@ function ctJoinSheet(){if(!CT)return;
   $('#cj-x').onclick=()=>{$('#layer').innerHTML=''};
   const go=$('#cj-go');go.onclick=async()=>{const n=$('#cj-n').value.trim(),p=$('#cj-p').value.trim();
     const py=document.querySelector('input[name="cj-pay"]:checked');
-    if(!n)return $('#cj-n').focus();if(!p)return $('#cj-p').focus();if(!py)return toast('اختر نوع الرقم: إنستاباي أو محفظة إلكترونية أو الاثنان.');if(!$('#cj-a').checked)return toast('الموافقة على الشروط مطلوبة للاشتراك.');
+    if(!n)return $('#cj-n').focus();if(!p)return $('#cj-p').focus();if(!ctEg(p)){toast(CT_EGM);return $('#cj-p').focus()}if(!py)return toast('اختر نوع الرقم: إنستاباي أو محفظة إلكترونية أو الاثنان.');if(!$('#cj-a').checked)return toast('الموافقة على الشروط مطلوبة للاشتراك.');
     go.disabled=true;const {data,error}=await sb.rpc('contest_join',{p_name:n,p_phone:p,p_agree:true,p_pay:py.value});
     if(error){go.disabled=false;return toast(ctErr(error))}
     CT=data||CT;$('#layer').innerHTML='';toast('تم اشتراكك، بارك الله فيك');openGroupId(CT.gid,'tadabbur')}}

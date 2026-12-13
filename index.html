@@ -581,7 +581,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-12c'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-13a'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3268,10 +3268,29 @@ function prevAdminCard(){const ws=G.wirds.filter(x=>x!==cur()).slice(-10).revers
 const gHead=()=>`<div class="gbar ghead"><button class="back" id="gback" type="button">› ${kindName(G.kind)}</button><span class="ghr"><span class="sub">${G.kind==='tadabbur'?'الختمة':'المجموعة'}: <b style="color:var(--ink)">${esc(G.group)}</b></span>${A.role==='admin'?'<button class="btn btn-ghost sm" id="g-set" type="button">⚙ الإعدادات</button>':''}</span></div>`;
 function bindGHead(){const b=$('#gback');if(b)b.onclick=()=>navTo('glist');const st=$('#g-set');if(st)st.onclick=()=>go('settings')}
 function accountView(){
-  return screenHead('حسابي')+modeCard()+appCard()+trashCard()+shareCard()+`<div class="card">${feedbackRow()}</div>
+  return screenHead('حسابي')+modeCard()+appCard()+trashCard()+shareCard()+`<div class="card">${feedbackRow()}</div>${delAccCard()}
     <div class="acclinks"><a class="back" href="/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
     <button class="back danger" id="logout" type="button">تسجيل الخروج</button></div>`}
-function bindAccount(){$('#sback').onclick=back;bindModeCard();bindAppCard();bindTrash();bindShareCard();
+let DELACC=false;
+const DELACC_W='حذف حسابي';
+function delAccCard(){if(!A||A.owner)return '';
+  return `<div class="card dz"><p class="h"><span>حذف الحساب</span></p>${DELACC?`<p class="sub" style="margin:0">يُحذف حسابك نهائياً، ومعه قراءاتك وتنبيهاتك وختماتك الخاصة ومشاركاتك في المسابقات. والمجموعات التي تشرف عليها تنتقل إدارتها لأقدم عضو فيها، وإن لم يكن فيها غيرك تُحذف. ولا يمكن التراجع عن ذلك. للتأكيد اكتب: <b style="color:var(--ink)">${DELACC_W}</b></p>
+    <div class="field"><label for="da-in">اكتب «${DELACC_W}»</label><input type="text" id="da-in" autocomplete="off"></div>
+    <div class="row" style="margin-top:12px"><button class="btn btn-danger" id="da-ok" disabled style="flex:1">حذف حسابي نهائياً</button><button class="btn btn-ghost sm" id="da-no">إلغاء</button></div>`
+  :`<button class="back danger" id="da-open">حذف حسابي…</button>`}</div>`}
+function bindDelAcc(){const o=$('#da-open');if(o)o.onclick=()=>{DELACC=true;render();const i=$('#da-in');if(i)i.focus()};
+  const no=$('#da-no');if(no)no.onclick=()=>{DELACC=false;render()};
+  const inp=$('#da-in'),ok=$('#da-ok');if(!inp||!ok)return;
+  inp.oninput=()=>{ok.disabled=inp.value.trim()!==DELACC_W};
+  ok.onclick=async()=>{if(!navigator.onLine)return toast('حذف الحساب يحتاج اتصالاً بالإنترنت.');
+    ok.disabled=true;ok.textContent='جارٍ الحذف…';
+    const {error}=await sb.rpc('delete_my_account',{p_confirm:inp.value.trim()});
+    if(error){ok.disabled=false;ok.textContent='حذف حسابي نهائياً';return toast(errMsg(error))}
+    DELACC=false;try{await disablePush()}catch(e){}try{await sb.auth.signOut({scope:'local'})}catch(e){}
+    clearLocal();clearOtp();setGset(null);A=null;G=null;USER=null;GROUPS=[];GSUM=[];NOTES=[];gAdd=false;OFF=null;PK=null;BOOTG=true;
+    AU={role:null,tab:'login',err:'',info:'حُذف حسابك. نسأل الله أن يتقبل منك ما قرأت 🌿'};
+    const n=curN();if(n>0){NAVP='hub';history.go(-n);return}try{history.replaceState({k:'hub',n:0},'')}catch(e){}VIEW='hub';render();scrollTo(0,0)}}
+function bindAccount(){$('#sback').onclick=back;bindModeCard();bindAppCard();bindTrash();bindShareCard();bindDelAcc();
   $('#logout').onclick=async()=>{
     if(getQ().length&&!navigator.onLine)return toast('عندك قراءات لم تُرسل بعد. اتصل بالإنترنت أولاً ثم اخرج.');
     await flushQueue();await disablePush();await sb.auth.signOut();clearLocal();clearOtp();setGset(null);A=null;G=null;USER=null;GROUPS=[];GSUM=[];NOTES=[];gAdd=false;OFF=null;PK=null;BOOTG=true;

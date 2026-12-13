@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حذف الحساب | ختمة</title>
+<meta name="description" content="حذف حسابك في تطبيق ختمة أو طلب حذفه.">
+<style>
+:root{--bg:#eef2f4;--surface:#fff;--ink:#13222c;--muted:#5a6a74;--line:#d9e1e5;--lapis:#1c4f7c}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1418;--surface:#162027;--ink:#e4eaee;--muted:#93a3ad;--line:#26333b;--lapis:#78aedd;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Readex Pro","Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.9}
+main{max-width:680px;margin:0 auto;padding:24px 16px 48px}
+.brand{color:var(--lapis);font-size:28px;font-weight:700;text-decoration:none}
+h1{font-size:22px;margin:8px 0 20px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 14px}
+h2{font-size:17px;margin:0 0 6px;color:var(--lapis)}
+p,ul{margin:0}ul{padding-inline-start:20px}
+a{color:var(--lapis)}
+.foot{color:var(--muted);font-size:14px;margin-top:18px}
+</style>
+<style>
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 6px}
+input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+button{margin-top:14px;width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radius:12px;background:#a8321e;color:#fff;cursor:pointer}
+button:disabled{opacity:.6}
+.msg{margin-top:12px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="/">ختمة</a>
+<h1>حذف حسابك في «ختمة»</h1>
+<section><h2>الطريقة الأسرع: من داخل التطبيق</h2>
+<p>افتح التطبيق، ثم «حسابي» ← «حذف الحساب»، واكتب «حذف حسابي» للتأكيد. يُحذف حسابك فوراً.</p></section>
+<section><h2>ما الذي يُحذف؟</h2>
+<ul><li>حسابك واسمك وبريدك الإلكتروني.</li>
+<li>قراءاتك وتنبيهاتك وختماتك الخاصة وإعدادات الإشعارات.</li>
+<li>اشتراكك في المسابقات وإجاباتك ورقم هاتفك.</li></ul>
+<p style="margin-top:8px">المجموعات التي تشرف عليها تنتقل إدارتها لأقدم عضو فيها، وإن لم يكن فيها غيرك تُحذف. والملاحظات المرسلة وسجل الأخطاء يبقيان بلا اسم ولا بريد.</p></section>
+<section><h2>لا تستطيع الدخول؟ اطلب الحذف من هنا</h2>
+<p>اكتب البريد الإلكتروني المسجّل به حسابك، وسنحذفه خلال ٧ أيام.</p>
+<form id="f" novalidate>
+<label for="em">البريد الإلكتروني للحساب</label>
+<input id="em" type="email" dir="ltr" autocomplete="email" required>
+<label for="nt">ملاحظة (اختياري)</label>
+<textarea id="nt" rows="3" maxlength="500"></textarea>
+<button id="go" type="submit">إرسال طلب الحذف</button>
+<p class="msg" id="msg" role="status"></p>
+</form></section>
+<p class="foot"><a href="/privacy.html">سياسة الخصوصية</a> · <a href="/">العودة إلى التطبيق</a></p>
+</main>
+<script src="/supabase-2.117.3.js"></script>
+<script>
+const sb=window.supabase.createClient('https://yiumqwysldbrszadizjo.supabase.co','sb_publishable_ljPLlGOLaq0eX78i0134dw_gIEm9klO',{auth:{persistSession:false}});
+const f=document.getElementById('f'),em=document.getElementById('em'),nt=document.getElementById('nt'),go=document.getElementById('go'),msg=document.getElementById('msg');
+f.onsubmit=async e=>{e.preventDefault();const v=em.value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){msg.textContent='اكتب بريداً إلكترونياً صحيحاً.';return}
+  go.disabled=true;msg.textContent='جارٍ الإرسال…';
+  const {error}=await sb.rpc('request_account_deletion',{p_email:v,p_note:nt.value.trim()||null});
+  if(error){go.disabled=false;msg.textContent=/too many/.test(error.message)?'أرسلت طلبات كثيرة اليوم. حاول غداً.':'تعذّر الإرسال. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.';return}
+  f.innerHTML='<p>وصل طلبك ✓ سنحذف الحساب المسجّل بهذا البريد خلال ٧ أيام.</p>'};
+</script>
+</body>
+</html>

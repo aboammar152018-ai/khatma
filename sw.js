@@ -1,5 +1,5 @@
 // ختمة: عامل الخدمة (فتح سريع + العمل بدون إنترنت + الإشعارات)
-const CACHE = 'khatma-v19';
+const CACHE = 'khatma-v20';
 // ملفات ثابتة: اسمها فيه رقم إصدارها، فلا تتغير أبداً. تُحفظ في مخزن دائم لا يُمسح مع كل تحديث
 const STATIC = 'khatma-static-v1';
 const SB_LIB = '/supabase-2.117.3.js';
@@ -78,7 +78,7 @@ self.addEventListener('fetch', (e) => {
       .catch(() => c.match('/next/').then((h) => h || caches.match('/')))));
     return;
   }
-  if (r.mode === 'navigate' && u.origin === location.origin && u.pathname !== '/privacy.html') {
+  if (r.mode === 'navigate' && u.origin === location.origin && u.pathname !== '/privacy.html' && u.pathname !== '/delete-account.html') {
     e.respondWith(caches.open(CACHE).then(async (c) => {
       const hit = (await c.match('/')) || (await caches.match('/'));
       const net = fetch(r).then((res) => { if (res.ok) c.put('/', res.clone()); return res; });

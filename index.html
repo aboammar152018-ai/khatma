@@ -581,7 +581,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-14a'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-14b'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2569,8 +2569,16 @@ function installSheet(){const L=$('#layer'),st=(n,t)=>`<div class="row" style="a
   $('#ism').onclick=e=>{if(e.target.id==='ism')close()};$('#is-close').onclick=close;
   const c=$('#is-copy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+'/');toast('نُسخ الرابط. الصقه في Chrome أو Safari.')}catch(e){toast(location.origin)}};
 }
-function bindPreInstall(){const b=$('#pl-install');if(!b)return;
-  b.onclick=async()=>{if(installEvt&&!inApp){installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;render();return}installSheet()}}
+async function doInstall(){if(installEvt&&!inApp){installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;render();return}installSheet()}
+function bindPreInstall(){const b=$('#pl-install');if(b)b.onclick=doInstall}
+const INSTX='khatma-instx';
+const instHubOn=()=>!!A&&!standalone()&&!appInstalled&&!(Date.now()-(+lsGet(INSTX)||0)<14*864e5);
+function instHubCard(){if(!instHubOn())return '';
+  const x=`<button class="iconbtn" id="hub-instx" aria-label="إغلاق" style="flex:none;width:32px;height:32px;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer">✕</button>`;
+  return `<div class="card"><div class="row" style="align-items:flex-start"><span class="grow"><b>📲 ثبّت «ختمة» على شاشتك الرئيسية</b><br><span class="sub">يفتح كأي تطبيق، ويصلك الورد بإشعار.</span></span>${x}</div>
+    <button class="btn btn-main sm" id="hub-inst" style="margin-top:10px">تثبيت التطبيق</button></div>`}
+function bindInstHub(){const b=$('#hub-inst');if(b)b.onclick=doInstall;
+  const x=$('#hub-instx');if(x)x.onclick=()=>{lsSet(INSTX,String(Date.now()));render()}}
 
 
 /* ---------- سورة الكهف يوم الجمعة (٧ الصبح لـ ٧ بالليل بتوقيت الموبايل) ---------- */
@@ -2772,6 +2780,7 @@ function pushBanner(){
   if(bannerHidden||!A||!G)return '';
   if(A.role==='admin'&&!selfReads())return '';
   const ios=isIOS&&!standalone();
+  if(ios&&instHubOn())return '';
   if(!ios&&pushState!=='off')return '';
   return `<div class="card pushbanner"><div class="row"><span class="grow">${ios
       ?'🔔 على الآيفون: ثبّت التطبيق على الشاشة الرئيسية أولاً حتى يصلك الورد بإشعار. الطريقة في آخر الصفحة.'
@@ -3218,10 +3227,10 @@ async function shareAyah(b){const a=AYAH;if(!a)return;const prev=TR;TR={t:ayahTo
 function bindAyah(){const mo=$('#ay-more');if(mo)mo.onclick=()=>{AYOPEN=true;render();const c=$('.dayah');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})};const x=$('#ay-x');if(x)x.onclick=()=>{lsSet('khatma-ayah-x',String(AYAH.day));render();toast('أُخفيت آية اليوم. تظهر آية جديدة غداً بإذن الله.')};
   const o=$('#ay-open');if(o)o.onclick=openAyahCard;const sh=$('#ay-share');if(sh)sh.onclick=()=>shareAyah(sh)}
 function hubView(){const ks=['tilawa','tadabbur'].filter(k=>tabAvail(k)),nu=isNewUser();
-  return `<div><h2>السلام عليكم يا ${esc(A.name)}</h2></div>${joinCard()}${pushBanner()}${ctCard()}${nu&&!PJ?onbCard():todayCard()+adminAlerts()+ks.map(hubCard).join('')+ayahCard()}${kahfCard()}${nu?'':pkCard()}${ownerRow()}`}
+  return `<div><h2>السلام عليكم يا ${esc(A.name)}</h2></div>${joinCard()}${pushBanner()}${instHubCard()}${ctCard()}${nu&&!PJ?onbCard():todayCard()+adminAlerts()+ks.map(hubCard).join('')+ayahCard()}${kahfCard()}${nu?'':pkCard()}${ownerRow()}`}
 async function openGroupId(id,kind,then){setTab(kind);setSelGroup(id);comp={mode:'continue',pick:null};cancelOpen=false;tdbComp=null;tCancel=false;gAdd=false;
   if(!(G&&G.id===id)){loading=true;navTo('home');await refresh()}else navTo('home');scrollTo(0,0);if(then&&G&&G.id===id)then()}
-function bindHub(){bindJoinCard();bindCtCard();bindPushBanner();bindKahf();bindOwnerRow();bindAyah();loadAyah();if(!isNewUser())maybeTour();
+function bindHub(){bindJoinCard();bindCtCard();bindPushBanner();bindInstHub();bindKahf();bindOwnerRow();bindAyah();loadAyah();if(!isNewUser())maybeTour();
   document.querySelectorAll('[data-rnow]').forEach(b=>b.onclick=()=>openGroupId(b.dataset.rnow,b.dataset.rk,()=>{
     if(G.kind==='tadabbur'){const w=tCur();if(w)openTopic(tRange(w).find(x=>!tReadBy(w,x,A.mid))||w.f)}else{const w=cur();if(w)openReader(w)}}));
   document.querySelectorAll('[data-aopen]').forEach(b=>b.onclick=()=>openGroupId(b.dataset.aopen,b.dataset.rk));

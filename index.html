@@ -581,7 +581,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-13a'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-14a'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1936,9 +1936,9 @@ const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notific
 let installEvt=null,pushState='unknown',swReg=null,appInstalled=false;
 const UA=navigator.userAgent, isAndroid=/android/i.test(UA);
 const inApp=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|Snapchat|TikTok|musical_ly|Twitter/i.test(UA)||(isAndroid&&/; wv\)/.test(UA));
-try{if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(a=>{appInstalled=a.length>0;if(appInstalled&&A&&!R)render()}).catch(()=>{})}catch(e){}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(A&&!R)render()});
-window.addEventListener('appinstalled',()=>{installEvt=null;toast('تم تثبيت التطبيق');if(A&&!R)render()});
+try{if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(a=>{appInstalled=a.length>0;if(appInstalled&&!R)render()}).catch(()=>{})}catch(e){}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(!R)render()});
+window.addEventListener('appinstalled',()=>{installEvt=null;appInstalled=true;toast('تم تثبيت التطبيق');if(!R)render()});
 // شريط «يوجد تحديث جديد»: يظهر لما ينزل إصدار جديد، والعضو هو من يقرر وقت التحديث
 let UPD=false,updLater=false;
 function updBar(){let b=document.getElementById('updbar');
@@ -2345,7 +2345,7 @@ function authView(){
     <li>المشرف ينشئ مجموعة ويرسل رابط الدعوة</li><li>يصل الورد للجميع بإشعار، والكل يقرأ الورد نفسه</li><li>تختمون القرآن معاً، وكل واحد يتابع ختمته</li></ol></div>
   <button class="rolecard" data-role="admin"><span class="ri">۞</span><span class="grow"><b>المشرف</b><span class="sub">أنشئ مجموعة، انشر الورد، وتابع الأعضاء</span></span><span class="go">‹</span></button>
   <button class="rolecard" data-role="member"><span class="ri">📖</span><span class="grow"><b>العضو</b><span class="sub">انضم لمجموعة بالكود واقرأ وردك</span></span><span class="go">‹</span></button>
-  ${shareCard()}`;
+  ${shareCard()}${preInstallCard()}`;
   const adm=AU.role==='admin', reg=AU.tab==='register';
   return `
   <button class="back" id="back">› رجوع</button>
@@ -2404,7 +2404,7 @@ function bindAuth(){
   document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=$('#'+b.dataset.eye),show=i.type==='password';
     i.type=show?'text':'password';b.textContent=show?'إخفاء':'إظهار';b.setAttribute('aria-label',show?'إخفاء كلمة المرور':'إظهار كلمة المرور')});
   const bx=$('#beta-x');if(bx)bx.onclick=()=>{lsSet('khatma-beta','1');const b=bx.closest('.betab');if(b)b.remove()};
-  bindShareCard();document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{AU={role:b.dataset.role,tab:'login',err:'',info:''};render()});
+  bindShareCard();bindPreInstall();document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{AU={role:b.dataset.role,tab:'login',err:'',info:''};render()});
   const bk=$('#back');if(bk)bk.onclick=()=>{if(AU.stage==='verify'){clearOtp();AU={role:AU.role,tab:AU.tab,err:'',info:''}}else AU={role:null,tab:'login',err:'',info:''};render()};
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{AU.tab=b.dataset.tab;AU.err='';AU.info='';render()});
   tickResend();bindPwHint();bindG();
@@ -2551,6 +2551,26 @@ function shareSheet(){const L=$('#layer');
   const m=$('#sh-more');if(m)m.onclick=async()=>{try{await navigator.share({title:'ختمة',text:shareText().replace(APP_URL,'').trim(),url:APP_URL})}catch(e){}close()};
 }
 function bindShareCard(){document.querySelectorAll('[data-share]').forEach(b=>b.onclick=shareSheet)}
+function preInstallCard(){if(standalone()||appInstalled)return '';
+  return `<button class="btn btn-main" id="pl-install" style="width:100%;margin-top:12px;font-size:16px;padding:13px">📲 تثبيت التطبيق</button>
+  <p class="sub" style="text-align:center;margin:6px 0 0">افتح «ختمة» من شاشتك الرئيسية كأي تطبيق، وتصلك تنبيهات الورد.</p>`}
+function installSheet(){const L=$('#layer'),st=(n,t)=>`<div class="row" style="align-items:flex-start;gap:10px"><b style="flex:none;width:26px;height:26px;border-radius:50%;background:var(--lapis);color:#fff;display:grid;place-items:center;font-size:14px">${n}</b><span class="grow">${t}</span></div>`;
+  let body;
+  if(inApp)body=`<p style="margin:0">الرابط مفتوح من داخل تطبيق آخر (مثل فيسبوك)، ومن هنا لا يمكن التثبيت.</p>${st('١',`اضغط <b>⋮</b> أو <b>•••</b> في أعلى الشاشة، واختر <b>«فتح في المتصفح»</b> ${isIOS?'(Safari)':'(Chrome)'}.`)}${st('٢','اضغط «تثبيت التطبيق» مرة أخرى من هناك.')}<button class="btn btn-ghost" id="is-copy" style="width:100%">نسخ رابط التطبيق</button>`;
+  else if(isIOS)body=`${st('١',`اضغط زر المشاركة <b>⬆︎</b> ${/CriOS|EdgiOS|FxiOS/.test(UA)?'في أعلى الشاشة بجانب العنوان':'في أسفل الشاشة'}.`)}${st('٢','انزل واختر <b>«إضافة إلى الشاشة الرئيسية»</b>.')}${st('٣','اضغط <b>«إضافة»</b>، ثم افتح «ختمة» من أيقونتها.')}`;
+  else if(isAndroid)body=`${st('١','اضغط قائمة المتصفح <b>⋮</b> في أعلى الشاشة.')}${st('٢','اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.')}${st('٣','افتح «ختمة» من أيقونتها على الشاشة.')}`;
+  else body=`${st('١','اضغط أيقونة التثبيت <b>⊕</b> في آخر شريط العنوان (Chrome أو Edge).')}${st('٢','اختر <b>«تثبيت»</b>.')}`;
+  L.innerHTML=`<div class="modal sheetwrap" id="ism"><div class="sheet" role="dialog" aria-label="تثبيت التطبيق">
+    <div class="grab"></div>
+    <div class="sh-head"><img src="/icon-192.png" alt="" width="44" height="44"><div><b>تثبيت «ختمة»</b><span class="sub">خطوات بسيطة، مرة واحدة فقط</span></div></div>
+    <div class="stack" style="gap:12px;margin:6px 0 14px">${body}</div>
+    <button class="btn btn-ghost" id="is-close" style="width:100%">حسناً</button></div></div>`;
+  const close=()=>{L.innerHTML=''};
+  $('#ism').onclick=e=>{if(e.target.id==='ism')close()};$('#is-close').onclick=close;
+  const c=$('#is-copy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+'/');toast('نُسخ الرابط. الصقه في Chrome أو Safari.')}catch(e){toast(location.origin)}};
+}
+function bindPreInstall(){const b=$('#pl-install');if(!b)return;
+  b.onclick=async()=>{if(installEvt&&!inApp){installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;render();return}installSheet()}}
 
 
 /* ---------- سورة الكهف يوم الجمعة (٧ الصبح لـ ٧ بالليل بتوقيت الموبايل) ---------- */

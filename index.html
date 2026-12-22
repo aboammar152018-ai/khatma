@@ -581,7 +581,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-14b'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-22a'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1325,7 +1325,7 @@ function tdbAdminView(){
     <ul class="list">${[...pend,...done].map(m=>{const k=tCountW(w,m.id);return `<li><span class="av">${initials(m.name)}</span>
       <span class="grow"><span class="name">${esc(m.name)}${m.id===A.mid?' <span class="tag">المشرف</span>':''}${pushIcon(m)}</span></span>
       <span class="chip ${k===all?'ok':'wait'}">${k===all?'أتمّ ✓':k?`قرأ ${AR(k)} من ${AR(all)}`:'لم يقرأ'}</span></li>`}).join('')}</ul>
-  </div>`:`<div class="card wird"><p class="h"><span>مرحباً بك في ${esc(G.group)}</span></p>
+  </div>${tLateCard()}`:`<div class="card wird"><p class="h"><span>مرحباً بك في ${esc(G.group)}</span></p>
     <div class="range trange">${G.personal?'ابدأ أول وِرد لك':'ابدأ أول ورد للختمة'}</div>
     <div class="meta"><span>${G.personal?'اختر الموضوعات من الأسفل واضغط نشر.':'اختر الموضوعات من الأسفل واضغط نشر، وسيصل إشعار لكل الأعضاء.'}</span></div></div>`)+'<!--gt:wird-->'+selfCard()+`
 <!--gt:admin-->
@@ -1351,9 +1351,30 @@ function tdbAdminView(){
   </div>`}<!--gt:topics-->
   ${tIndex(T.topics.map(t=>tRow(t.n,{state:tPublished(t.n)?'ok':'pend',sub:!t.c?'قيد الإعداد':A.owner&&!t.ap&&!tPublished(t.n)?'لم يُعتمد':nCardsT(t.c)})).join(''),`نُشر ${AR(pubCount)} من ${AR(T.topics.length)}`)}`;
 }
+// الموضوعات الفائتة في الختمة الحالية (غير الورد الحالي، ومن بعد انضمام العضو)
+function tMissed(mid){const T=G.tdb,w=tCur();if(!T||!w)return 0;
+  const mx=Math.max(0,...T.topics.filter(t=>t.c>0).map(t=>t.n));
+  let j=-1;for(let k=T.wirds.length-2;k>=0;k--)if(T.wirds[k].to>=mx){j=k;break}
+  const m=G.members.find(x=>x.id===mid),jt=m&&m.joined?Date.parse(m.joined):0,now=new Set(tRange(w)),miss=new Set();
+  T.wirds.slice(j+1).forEach(x=>{if(x===w||(jt&&x.at<jt))return;tRange(x).forEach(n=>{if(!now.has(n)&&!tReadAny(n,mid))miss.add(n)})});
+  return miss.size}
+const nMissT=n=>n===1?'موضوع واحد':n===2?'موضوعان':n<=10?`${AR(n)} موضوعات`:`${AR(n)} موضوعاً`;
+function tLateCard(){if(G.personal)return '';
+  const late=G.members.filter(m=>m.id!==A.mid||selfReads()).map(m=>({m,n:tMissed(m.id)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+  if(!late.length)return '';
+  return `<div class="card"><p class="h"><span>موضوعات فائتة</span><span class="chip wait">${AR(late.length)}</span></p>
+    <ul class="list">${late.map(({m,n})=>`<li><span class="av">${initials(m.name)}</span>
+      <span class="grow"><span class="name">${esc(m.name)}${m.id===A.mid?' <span class="tag">المشرف</span>':''}${pushIcon(m)}</span><br><span class="sub">فاته ${nMissT(n)}</span></span>
+      ${m.id===A.mid?'':m.qr?'<span class="chip ok">تم تذكيره اليوم</span>':`<button class="btn btn-ghost sm" data-trq="${m.id}" data-trn="${n}">🔔 تذكير</button>`}</li>`).join('')}</ul></div>`}
+function bindTLate(){document.querySelectorAll('[data-trq]').forEach(b=>b.onclick=async()=>{const m=G.members.find(x=>x.id===b.dataset.trq);if(!m)return;
+  b.disabled=true;b.textContent='جارٍ الإرسال…';
+  const {error}=await sb.rpc('tdb_remind_late',{p_group:G.id,p_user:m.id,p_count:+b.dataset.trn});
+  if(error){if(/already/i.test(error.message||'')){m.qr=true;render();return toast('تم إرسال تذكير له اليوم.')}
+    b.disabled=false;b.textContent='🔔 تذكير';return toast(errMsg(error))}
+  m.qr=true;render();toast(`أُرسل التذكير إلى ${m.name}`)})}
 function bindTopicRows(){document.querySelectorAll('[data-topic]').forEach(el=>{const op=()=>openTopic(+el.dataset.topic);el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}});
   const d=$('#tidx');if(d)d.ontoggle=()=>{tIdxOpen=d.open}}
-function bindTdbAdmin(){bindTopicRows();bindSelfRead();bindReviewCard();bindKhDone();
+function bindTdbAdmin(){bindTopicRows();bindSelfRead();bindReviewCard();bindKhDone();bindTLate();
   $('#to-settings').onclick=()=>go('settings');{const tiv=$('#to-invite');if(tiv)tiv.onclick=()=>go('settings','invite')}
   const w=tCur();
   const pv=$('#t-prev');if(pv)pv.onclick=()=>{const n=tCanRead()?(tRange(w).find(x=>!tReadBy(w,x,A.mid))||w.f):w.f;openTopic(n)};

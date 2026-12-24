@@ -583,7 +583,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-24a'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-24b'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2905,9 +2905,9 @@ function ctLine(){const c=CT,st=(c.final||{}).st;
 function ctCard(){if(!CT||!A)return '';const [line,id,lbl]=ctLine();
   return `<div class="card ctc"><div class="ctc-top"><span>مسابقة التدبر</span>${CT.test?'<span class="ctc-tag">معاينة للمالك فقط</span>':''}</div>
     <div class="ctc-name">${esc(CT.name)}</div><div class="ctc-ay">﴿${CT_AYAH}﴾</div>
-    <p class="ctc-line">${line}</p>${id?`<button class="btn ctc-btn" id="${id}">${lbl}</button>`:''}</div>`}
+    <p class="ctc-line">${line}</p>${id?`<button class="btn ctc-btn" id="${id}">${lbl}</button>`:''}${CT.owner?'<button class="btn" id="ct-hown" style="width:100%;margin-top:8px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(214,180,98,.5)">🛠 لوحة المسابقة</button>':''}</div>`}
 function ctOpen(){if(!CT)return;if(!CT.member)return ctJoinSheet();openGroupId(CT.gid,'tadabbur')}
-function bindCtCard(){const j=$('#ct-join');if(j)j.onclick=ctJoinSheet;const o=$('#ct-open');if(o)o.onclick=ctOpen}
+function bindCtCard(){const j=$('#ct-join');if(j)j.onclick=ctJoinSheet;const o=$('#ct-open');if(o)o.onclick=ctOpen;const w=$('#ct-hown');if(w)w.onclick=()=>{CO=null;go('cowner');ctLoadOwner()}}
 
 // ---- الاشتراك ----
 function ctJoinSheet(){if(!CT)return;const ab=!!(CT.entry&&CT.entry.abroad);

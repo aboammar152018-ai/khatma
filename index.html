@@ -583,7 +583,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-24b'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-24c'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2157,6 +2157,10 @@ function setMode(m){MODE_MEM=m;lsSet('khatma-mode',m)}
   if(c){lsSet('khatma-join',c.trim().toUpperCase());history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
   const c=lsGet('khatma-join');if(c)PJ={code:c,name:''};})();
 function clearPJ(){PJ=null;lsSet('khatma-join',null)}
+// رابط المسابقة ?contest=slug
+(()=>{try{const c=new URLSearchParams(location.search).get('contest');
+  if(c){lsSet('khatma-ctx',c.trim().slice(0,30));history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}})();
+const ctxCard=()=>lsGet('khatma-ctx')?`<div class="card invite"><p class="h" style="margin:0 0 4px"><span>🏆 دعوة لمسابقة التدبر</span></p><p class="sub" style="margin:0">سجّل دخولك أو أنشئ حساباً جديداً، وبعدها تُفتح لك شاشة الاشتراك في المسابقة مباشرة.</p></div>`:'';
 async function resolvePJ(){if(!PJ||PJ.name||PJ.bad||!navigator.onLine)return;
   const {data,error}=await sb.rpc('check_group_code',{p_code:PJ.code});
   if(error)return;if(data)PJ.name=data;else PJ.bad=true;render()}
@@ -2362,7 +2366,7 @@ function authView(){
     <form id="recform" novalidate>${pwField('f-np','كلمة المرور الجديدة','new-password','')}${pwHint('f-np')}${pwField('f-np2','تأكيد كلمة المرور','new-password')}
     ${msgs()}<button class="btn btn-main" type="submit" style="width:100%;margin-top:16px">حفظ كلمة المرور</button></form></div>`;
   if(AU.stage==='verify')return verifyView();
-  if(!AU.role) return `${lsGet('khatma-beta')?'':`<div class="betab"><span><b>نسخة تجريبية: تطبيق ويب</b><br>نعمل على إطلاقه على Google Play وApp Store</span><button type="button" id="beta-x" aria-label="إخفاء">✕</button></div>`}
+  if(!AU.role) return `${ctxCard()}${lsGet('khatma-beta')?'':`<div class="betab"><span><b>نسخة تجريبية: تطبيق ويب</b><br>نعمل على إطلاقه على Google Play وApp Store</span><button type="button" id="beta-x" aria-label="إخفاء">✕</button></div>`}
   <div class="hero"><div class="logo">ختمة</div><p class="sub">ختمة القرآن الكريم مع أهلك وأصحابك: وِرد يصلك، تقرؤه، وتسجّل إتمامه.</p></div>
   <div class="card how"><p class="h" style="margin-bottom:8px"><span>كيف يعمل التطبيق؟</span></p><ol>
     <li>المشرف ينشئ مجموعة ويرسل رابط الدعوة</li><li>يصل الورد للجميع بإشعار، والكل يقرأ الورد نفسه</li><li>تختمون القرآن معاً، وكل واحد يتابع ختمته</li></ol></div>
@@ -2372,7 +2376,7 @@ function authView(){
   const adm=AU.role==='admin', reg=AU.tab==='register';
   return `
   <button class="back" id="back">› رجوع</button>
-  ${PJ&&!adm?`<div class="card invite"><p class="h" style="margin:0 0 4px"><span>دعوة للانضمام</span></p><h2 style="font-size:18px">${PJ.name?`«${esc(PJ.name)}»`:'مجموعة ختمة'}</h2>
+  ${ctxCard()}${PJ&&!adm?`<div class="card invite"><p class="h" style="margin:0 0 4px"><span>دعوة للانضمام</span></p><h2 style="font-size:18px">${PJ.name?`«${esc(PJ.name)}»`:'مجموعة ختمة'}</h2>
     <p class="sub" style="margin:4px 0 0">${reg?'أنشئ حسابك وستنضم للمجموعة مباشرة.':'ادخل بحسابك، وبعدها تنضم للمجموعة بضغطة.'}</p></div>`:''}
   <div class="card auth">
     <h2>${adm?'المشرف':'العضو'}</h2>
@@ -2907,7 +2911,8 @@ function ctCard(){if(!CT||!A)return '';const [line,id,lbl]=ctLine();
     <div class="ctc-name">${esc(CT.name)}</div><div class="ctc-ay">﴿${CT_AYAH}﴾</div>
     <p class="ctc-line">${line}</p>${id?`<button class="btn ctc-btn" id="${id}">${lbl}</button>`:''}${CT.owner?'<button class="btn" id="ct-hown" style="width:100%;margin-top:8px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(214,180,98,.5)">🛠 لوحة المسابقة</button>':''}</div>`}
 function ctOpen(){if(!CT)return;if(!CT.member)return ctJoinSheet();openGroupId(CT.gid,'tadabbur')}
-function bindCtCard(){const j=$('#ct-join');if(j)j.onclick=ctJoinSheet;const o=$('#ct-open');if(o)o.onclick=ctOpen;const w=$('#ct-hown');if(w)w.onclick=()=>{CO=null;go('cowner');ctLoadOwner()}}
+function bindCtCard(){const j=$('#ct-join');if(j)j.onclick=ctJoinSheet;const o=$('#ct-open');if(o)o.onclick=ctOpen;const w=$('#ct-hown');if(w)w.onclick=()=>{CO=null;go('cowner');ctLoadOwner()};
+  if(CT&&A&&lsGet('khatma-ctx')){lsSet('khatma-ctx',null);if(CT.entry)setTimeout(ctOpen,300);else if(CT.signup_open)setTimeout(ctJoinSheet,300)}}
 
 // ---- الاشتراك ----
 function ctJoinSheet(){if(!CT)return;const ab=!!(CT.entry&&CT.entry.abroad);

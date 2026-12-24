@@ -583,7 +583,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-23a'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-24a'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2922,6 +2922,7 @@ function ctJoinSheet(){if(!CT)return;const ab=!!(CT.entry&&CT.entry.abroad);
       <li>اشتراك واحد لكل شخص ولكل رقم هاتف.</li>
       <li>المادة: سورة الفاتحة والجزء الأول من سورة البقرة (${AR(CT.total)} موضوعاً في ختمة التدبر).</li>
       <li>الامتحان النهائي ${ctL('exam')}: ${AR(CT.count)} سؤالاً في ${AR(CT.minutes)} دقيقة، محاولة واحدة، وآخر دخول ١١:٣٠ مساءً بتوقيت مصر.</li>
+      <li>يُسمح بفتح المصحف أثناء الامتحان، دون كتب التفسير أو بطاقات التدبر.</li>
       <li>الترتيب بالدرجة، وعند التساوي يتقدّم الأسرع.</li>
       <li>شهادة تقدير للعشرة الأوائل، وجوائز تشجيعية رمزية لأول عشرة من المقيمين في مصر، وشهادة مشاركة لكل من أدّى الامتحان.</li>
       <li>رقم الهاتف لا يراه إلا إدارة المسابقة لإرسال الجوائز للفائزين، ويُحذف بعد تسليم الجوائز.</li></ul>
@@ -2993,6 +2994,7 @@ async function ctInvite(){const url=location.origin,text=`🏆 مسابقة «${
 function ctFinalAsk(){
   $('#layer').innerHTML=`<div class="modal"><div class="dlg"><div class="big">الامتحان النهائي</div>
     <div class="sub">${AR(CT.count)} سؤالاً في ${AR(CT.minutes)} دقيقة، ومحاولة واحدة. يبدأ العدّاد الآن ولا يتوقف إذا خرجت، وتُسلَّم الإجابات تلقائياً عند انتهاء الوقت.</div>
+    <div class="sub" style="margin-top:6px"><b>📖 يُسمح بفتح المصحف أثناء الامتحان، دون كتب التفسير أو بطاقات التدبر.</b></div>
     <div class="q">﴿وَقُل رَّبِّ زِدۡنِي عِلۡمٗا﴾</div>
     <button class="btn btn-main" id="fa-go">ابدأ الآن</button><button class="back" id="fa-no">ليس الآن</button></div></div>`;
   $('#fa-no').onclick=()=>{$('#layer').innerHTML=''};$('#fa-go').onclick=e=>{const b=e.currentTarget;$('#layer').innerHTML='';ctStart('final',b)}}
@@ -3139,12 +3141,13 @@ function ctOwnerView(){if(!CO)return screenHead('لوحة المسابقة')+'<d
   <div class="card"><p class="h"><span>الترتيب في الامتحان النهائي</span>${Rk.length?'<button class="btn btn-ghost sm" id="co-cp">نسخ الفائزين بالمكافآت</button>':''}</p>
     ${Rk.length?`<ul class="list">${Rk.map(r=>`<li><span class="av">${AR(r.rk)}</span><span class="grow"><span class="name">${esc(r.name)}</span><br><span class="sub">${ph(r.phone,r.pay,r.ab)} · ${ctMs(r.ms)}${r.auto?' · سُلّم تلقائياً':''}</span>${r.er&&r.er<=10?` <span class="chip ok">مكافأة ${AR(r.er)}</span>`:''}</span><span class="pts num">${AR(r.score)}/${AR(r.total)}</span></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">لا توجد نتائج بعد.</p>'}
     <button class="btn ${CO.results?'btn-ghost':'btn-main'}" id="co-res" style="width:100%;margin-top:12px" ${CO.results?'disabled':''}>${CO.results?'✓ أُعلنت النتيجة':'إعلان النتيجة'}</button></div>
-  <div class="card"><p class="h"><span>المشتركون</span></p>${E.length?`<ul class="list">${E.map(e=>`<li><span class="grow"><span class="name">${esc(e.name)}</span><br><span class="sub">${ph(e.phone,e.pay,e.ab)} · قرأ ${AR(e.reads)} من ${AR(CT?CT.total:19)}${e.pn?` · تجريبي ${AR(e.pn)}، أعلى ${AR(e.pb)}`:''}</span></span></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">لا يوجد مشتركون بعد.</p>'}</div>
+  <div class="card"><p class="h"><span>المشتركون</span>${E.length?'<button class="btn btn-ghost sm" id="co-ce">نسخ قائمة المشتركين</button>':''}</p>${E.length?`<ul class="list">${E.map(e=>`<li><span class="grow"><span class="name">${esc(e.name)}</span><br><span class="sub">${ph(e.phone,e.pay,e.ab)} · قرأ ${AR(e.reads)} من ${AR(CT?CT.total:19)}${e.pn?` · تجريبي ${AR(e.pn)}، أعلى ${AR(e.pb)}`:''}</span></span></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">لا يوجد مشتركون بعد.</p>'}</div>
   <div class="card"><p class="h"><span>البلاغات عن الأسئلة</span><span>${AR(Rp.length)}</span></p>${Rp.length?`<ul class="list">${Rp.map(r=>`<li><span class="grow"><span class="name">${r.bank==='practice'?'تجريبي':r.bank==='final'?'نهائي':'احتياطي'} · سؤال ${AR(r.qno)}</span> <span class="chip ${r.ok?'ok':'wait'}">${r.ok?'أجاب صحيحاً':'أجاب خطأ'}</span><br><span class="sub">${esc(r.q)}</span>${r.note?`<br>«${esc(r.note)}»`:''}<br><span class="sub">${esc(r.name||'')} · ${ago(Date.parse(r.t))}</span></span></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">لا توجد بلاغات.</p>'}</div>
   <div class="card"><p class="h"><span>أكثر أسئلة التجريبي خطأً</span></p>${S.length?`<ul class="list">${S.map(s=>`<li><span class="grow"><span class="name">سؤال ${AR(s.no)}</span><br><span class="sub">${esc(s.q)}</span></span><span class="pts num">${AR(s.wrong)}/${AR(s.n)}</span></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">لا توجد بيانات بعد.</p>'}</div>
   ${CO.published?'<div class="card"><div class="row"><span class="grow"><b>إشعار الإطلاق</b><br><span class="sub">يصل لكل مستخدمي التطبيق مرة واحدة</span></span><button class="btn btn-ghost sm" id="co-ln">إرسال</button></div></div>':''}`}
 function bindCtOwner(){const b=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};b('sback',back);
   const nm=(CT&&CT.entry&&CT.entry.name)||(A&&A.name)||'';b('co-c1',()=>ctCert({name:nm,rank:1}));b('co-c2',()=>ctCert({name:nm,rank:null}));
+  b('co-ce',async()=>{const t=(CO.entries||[]).map((e,i)=>`${i+1} - ${e.name} - ${e.phone} - ${e.ab?'خارج مصر':'داخل مصر ('+ctPay(e.pay)+')'} - قرأ ${e.reads}/${CT?CT.total:19}${e.pn?` - تجريبي ${e.pn} مرة، أعلى ${e.pb}`:''}`).join('\n');try{await navigator.clipboard.writeText(t);toast(`نُسخت قائمة المشتركين (${AR((CO.entries||[]).length)})`)}catch(e){toast('تعذّر النسخ')}});
   b('co-cp',async()=>{const t=(CO.rank||[]).filter(r=>r.er&&r.er<=10).map(r=>`${r.er} - ${r.name} - ${r.phone} (${ctPay(r.pay)}) - ${r.score}/${r.total} - المركز العام ${r.rk}`).join('\n');try{await navigator.clipboard.writeText(t);toast('نُسخت أسماء الفائزين بالمكافآت وأرقامهم')}catch(e){toast('تعذّر النسخ')}});
   const ask=(txt,lbl,fn)=>{$('#layer').innerHTML=`<div class="modal"><div class="dlg"><div class="sub">${txt}</div><button class="btn btn-main" id="ow-ok">${lbl}</button><button class="back" id="ow-no">إلغاء</button></div></div>`;
     $('#ow-no').onclick=()=>{$('#layer').innerHTML=''};$('#ow-ok').onclick=async e=>{e.currentTarget.disabled=true;await fn();$('#layer').innerHTML=''}};

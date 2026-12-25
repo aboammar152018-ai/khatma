@@ -596,7 +596,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-25d'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-25e'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2261,7 +2261,7 @@ function statsCard(){const s=MYST;if(!s)return `<div class="card"><p class="h"><
   const since=s.days_since==null?'':s.days_since===0?'اليوم':s.days_since===1?'أمس':`منذ ${daysTxt(s.days_since)}`;
   return `<div class="card"><p class="h"><span>إحصائياتي</span></p><ul class="list stl">
     ${row('📖','الختمات المكتملة',AR(s.khatmas))}${row('🔥','الأيام المتتالية',AR(s.streak))}${row('🏆','أطول سلسلة',AR(s.best))}
-    ${since?row('🕒','آخر قراءة',since):''}${row('📗','الأجزاء المقروءة',AR(s.juz))}${s.topics?row('💡','موضوعات التدبر',AR(s.topics)):''}</ul></div>`}
+    ${since?row('🕒','آخر قراءة',since):''}${row('📗','الأوراد المقروءة',AR(s.wirds!=null?s.wirds:s.juz))}${s.topics?row('💡','موضوعات التدبر',AR(s.topics)):''}</ul></div>`}
 function modeCard(){const adm=A.role==='admin';
   return `<div class="card"><p class="h"><span>الحساب</span></p>
     ${editName?`<div class="field" style="margin-top:0"><label for="nm-in">اسمك كما يظهر للمجموعة</label><input type="text" id="nm-in" maxlength="40" autocomplete="name" value="${esc(A.name)}"></div>

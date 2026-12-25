@@ -583,7 +583,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-24c'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-25a'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -698,7 +698,7 @@ function toast(msg){const el=document.createElement('div');el.className='toast';
 const initials=n=>esc(n.trim().charAt(0));
 
 /* ---------- SCREENS & NAVIGATION ---------- */
-let GSUM=[], ME=null, OBJ=false, NAVP=null, BOOTG=false, comp={mode:'continue',pick:null}, VIEW='home', NOTES=[], showNotes=false, delOpen=false;
+let GSUM=[], ME=null, OBJ=false, OB2=false, NAVP=null, BOOTG=false, comp={mode:'continue',pick:null}, VIEW='home', NOTES=[], showNotes=false, delOpen=false;
 const allDone=w=>!!w&&G.members.length>0&&G.members.every(m=>w.done[m.id]);
 const unreadCount=()=>NOTES.filter(n=>!n.read).length;
 // التنقل: زر الرجوع في الموبايل يرجع للشاشة السابقة
@@ -3236,13 +3236,15 @@ function adminAlerts(){const L=alertList();if(!L.length)return '';
     ${L.length>3?`<p class="sub" style="margin:4px 0 0">و${AR(L.length-3)} ${L.length-3===1?'تنبيه آخر':L.length-3===2?'تنبيهان آخران':'تنبيهات أخرى'}</p>`:''}</div>`}
 function meCard(){const m=ME,n=m?(m.wirds||0)+(m.tw||0):0;if(!n)return '';
   return `<div class="card mestats"><p style="margin:0;font-size:15.5px">📖 قرأت ${numW(n)} بحمد الله، تقبّل الله منك.</p></div>`}
-function onbCard(){return `<div class="card"><h2>أهلاً بك في «ختمة» 🌿</h2><p class="sub" style="margin:4px 0 12px">اقرأ وِردك من القرآن كل يوم مع أهلك وأصحابك، أو وحدك. كيف تحب أن تبدأ؟</p>
-  <div class="onb">
-    <button type="button" class="obtn" id="ob-join"><span class="oi" aria-hidden="true">👥</span><span><b>الانضمام لمجموعة</b><span class="sub">بالكود أو برابط الدعوة من المشرف</span></span></button>
+function onbCard(){const ob=(id,ic,t,x='')=>`<button type="button" class="obtn" ${id}><span class="oi" aria-hidden="true">${ic}</span><span><b>${t}</b></span></button>`;
+  if(!OB2)return `<div class="card"><h2>أهلاً بك في «ختمة» 🌿</h2><p class="sub" style="margin:4px 0 12px">كيف تحب أن تبدأ؟</p>
+  <div class="onb">${TDB_CAN?ob('id="ob-pk"','📖','ختمتي'):ob('data-pk="tilawa"','📖','ختمتي')}${ob('id="ob-grp"','👥','ختمة جماعية')}</div></div>`;
+  if(OB2==='pk')return `<div class="card"><button class="back" id="ob-back" style="margin:0 0 8px">› رجوع</button><h2>ختمتي 📖</h2>
+  <div class="onb" style="margin-top:12px">${ob('data-pk="tilawa"','📖','تلاوة')}${ob('data-pk="tadabbur"','💡','تدبر')}</div></div>`;
+  return `<div class="card"><button class="back" id="ob-back" style="margin:0 0 8px">› رجوع</button><h2>ختمة جماعية 👥</h2>
+  <div class="onb" style="margin-top:12px">${ob('id="ob-join"','🔑','الانضمام لمجموعة')}
     ${OBJ?`<div class="field" style="margin:0"><label for="ob-code">كود المجموعة</label><input type="text" id="ob-code" dir="ltr" autocapitalize="characters" placeholder="KH-ABCD-1234"></div><button class="btn btn-main" id="ob-go" style="width:100%">انضمام</button>`:''}
-    <button type="button" class="obtn" data-pk="tilawa"><span class="oi" aria-hidden="true">📖</span><span><b>ختمتي الخاصة</b><span class="sub">ورد يومي لك وحدك بالمقدار الذي تختاره</span></span></button>
-    <button type="button" class="obtn" id="ob-mk"><span class="oi" aria-hidden="true">➕</span><span><b>إنشاء مجموعة</b><span class="sub">لأهلك أو أصحابك، وتنشر لهم الورد وتتابعهم</span></span></button>
-  </div></div>`}
+    ${ob('id="ob-mk"','➕','إنشاء مجموعة')}</div></div>`}
 // آية للتدبر: تُجلب مرة في اليوم وتُحفظ على الجهاز
 let AYAH=null,ayahBusy=false;try{AYAH=JSON.parse(lsGet('khatma-ayah')||'null')}catch(e){}
 const ayahFresh=()=>AYAH&&AYAH.got===new Date().toDateString();
@@ -3275,6 +3277,7 @@ function bindHub(){bindJoinCard();bindCtCard();bindPushBanner();bindInstHub();bi
     if(G.kind==='tadabbur'){const w=tCur();if(w)openTopic(tRange(w).find(x=>!tReadBy(w,x,A.mid))||w.f)}else{const w=cur();if(w)openReader(w)}}));
   document.querySelectorAll('[data-aopen]').forEach(b=>b.onclick=()=>openGroupId(b.dataset.aopen,b.dataset.rk));
   const ax=$('#al-x');if(ax)ax.onclick=()=>{dismissAlerts();render()};
+  const ogp=$('#ob-grp');if(ogp)ogp.onclick=()=>{OB2='grp';OBJ=false;render()};const opk=$('#ob-pk');if(opk)opk.onclick=()=>{OB2='pk';OBJ=false;render()};const obk=$('#ob-back');if(obk)obk.onclick=()=>{OB2=false;OBJ=false;render()};
   const oj=$('#ob-join');if(oj)oj.onclick=()=>{OBJ=!OBJ;render();const i=$('#ob-code');if(i)i.focus()};
   const og=$('#ob-go');if(og)og.onclick=async()=>{const v=$('#ob-code').value.trim();if(!v)return $('#ob-code').focus();og.disabled=true;
     const {data,error}=await sb.rpc('join_group',{p_code:normCode(v)});

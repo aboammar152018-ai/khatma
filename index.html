@@ -583,7 +583,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-25b'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-25c'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1077,6 +1077,7 @@ function settingsView(){
       <a class="btn btn-main" id="wa" href="https://wa.me/?text=${encodeURIComponent(inviteMsg())}" target="_blank" rel="noopener" style="flex:1">مشاركة على واتساب</a>
       <button class="btn btn-ghost sm" id="copy">نسخ الرابط</button>
       ${navigator.share?'<button class="btn btn-ghost sm" id="share">مشاركة…</button>':''}</div>
+    <button class="btn btn-ghost" id="qr-open" style="width:100%;margin-top:10px">▦ كود QR</button>
     <p class="sub" style="margin:8px 0 0">من يفتح الرابط ينضم للمجموعة مباشرة بعد التسجيل أو الدخول.</p>
     ${regen?confirmRow('تغيير الكود يوقف الرابط والكود الحاليين. الأعضاء الحاليون لن يتأثروا، والأعضاء الجدد يحتاجون الرابط الجديد.','rg-ok','تغيير الكود','rg-no')
       :'<button class="back" id="regen" style="margin-top:10px">تغيير كود الدعوة</button>'}
@@ -1104,6 +1105,7 @@ function bindSettings(){
   $('#sback').onclick=back;
   const ta=$('#tour-again');if(ta)ta.onclick=()=>{goHome();setTimeout(startTour,500)};
   bindAuto();
+  {const q=$('#qr-open');if(q)q.onclick=qrSheet}
   $('#copy').onclick=()=>{const t=inviteLink(),p=navigator.clipboard&&navigator.clipboard.writeText(t);
     const sel=()=>{const r=document.createRange();r.selectNodeContents($('.linkbox'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('حدّد الرابط وانسخه يدوياً')};
     if(p)p.then(()=>toast('نُسخ رابط الدعوة'),sel);else sel()};
@@ -2382,7 +2384,7 @@ function authView(){
     ${msgs()}<button class="btn btn-main" type="submit" style="width:100%;margin-top:16px">حفظ كلمة المرور</button></form></div>`;
   if(AU.stage==='verify')return verifyView();
   if(!AU.role) return `${ctxCard()}${lsGet('khatma-beta')?'':`<div class="betab"><span><b>نسخة تجريبية: تطبيق ويب</b><br>نعمل على إطلاقه على Google Play وApp Store</span><button type="button" id="beta-x" aria-label="إخفاء">✕</button></div>`}
-  <div class="hero"><div class="logo">ختمة</div><p class="sub">ختمة القرآن الكريم مع أهلك وأصحابك: وِرد يصلك، تقرؤه، وتسجّل إتمامه.</p></div>
+  <div class="hero"><div class="logo">ختمة</div><p class="sub">اختم القرآن الكريم وحدك أو مع من تحب.</p></div>
   ${!AUS?`<button class="rolecard" data-st="pk"><span class="ri">📖</span><span class="grow"><b>ختمتي</b></span><span class="go">‹</span></button>
   <button class="rolecard" data-st="grp"><span class="ri">👥</span><span class="grow"><b>ختمة جماعية</b></span><span class="go">‹</span></button>`:`<button class="back" id="as-back">› رجوع</button>${AUS==='pk'?`<button class="rolecard" data-au="member" data-ai="pk-tilawa"><span class="ri">📖</span><span class="grow"><b>تلاوة</b></span><span class="go">‹</span></button><button class="rolecard" data-au="member" data-ai="pk-tadabbur"><span class="ri">💡</span><span class="grow"><b>تدبر</b></span><span class="go">‹</span></button>`:`<button class="rolecard" data-au="member" data-ai="join"><span class="ri">🔑</span><span class="grow"><b>الانضمام لمجموعة</b></span><span class="go">‹</span></button><button class="rolecard" data-au="admin" data-ai="make"><span class="ri">➕</span><span class="grow"><b>إنشاء مجموعة</b></span><span class="go">‹</span></button>`}`}
   ${shareCard()}${preInstallCard()}`;
@@ -2930,6 +2932,29 @@ function bindCtCard(){const j=$('#ct-join');if(j)j.onclick=ctJoinSheet;const o=$
   if(CT&&A&&lsGet('khatma-ctx')){lsSet('khatma-ctx',null);if(CT.entry)setTimeout(ctOpen,300);else if(CT.signup_open)setTimeout(ctJoinSheet,300)}}
 
 // ---- الاشتراك ----
+// كود QR لرابط الدعوة (المكتبة تُحمّل عند الحاجة فقط)
+let qrLib=null;
+function qrLoad(){return qrLib||(qrLib=new Promise((ok,no)=>{if(window.qrcode)return ok();const s=document.createElement('script');s.src='/qr.min.js';s.onload=()=>ok();s.onerror=()=>{qrLib=null;no(new Error('qr'))};document.head.appendChild(s)}))}
+function qrMake(t){const q=qrcode(0,'M');q.addData(t);q.make();return q}
+function qrSvg(q){const n=q.getModuleCount(),m=2;let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m} ${r+m}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n+2*m} ${n+2*m}" width="100%" style="display:block;background:#fff;border-radius:12px" shape-rendering="crispEdges" role="img" aria-label="كود QR لرابط الدعوة"><path d="${d}" fill="#000"/></svg>`}
+function qrPng(q,name,code){const n=q.getModuleCount(),W=720,pad=60,s=Math.floor((W-2*pad)/n),o=(W-n*s)/2,H=n*s+250,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#163f63';x.textAlign='center';x.direction='rtl';
+  x.font='600 34px "Readex Pro",system-ui,sans-serif';x.fillText(name,W/2,62);x.font='24px "Readex Pro",system-ui,sans-serif';x.fillStyle='#555';x.fillText('امسح الكود للانضمام',W/2,100);
+  x.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(o+c*s,140+r*s,s,s);
+  x.fillStyle='#163f63';x.font='600 28px "Readex Pro",system-ui,sans-serif';x.direction='ltr';x.fillText(code,W/2,H-28);
+  return new Promise(ok=>cv.toBlob(ok,'image/png'))}
+async function qrSheet(){if(!G)return;try{await qrLoad()}catch(e){return toast('تعذّر تحميل الكود. تحقّق من الاتصال بالإنترنت.')}
+  const q=qrMake(inviteLink()),canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]}));
+  $('#layer').innerHTML=`<div class="modal"><div class="dlg" style="text-align:center"><div class="big">${esc(G.group)}</div>
+    <p class="sub" style="margin:4px 0 12px">امسح الكود للانضمام</p>
+    <div style="max-width:280px;margin:0 auto">${qrSvg(q)}</div>
+    <p style="margin:10px 0 0"><b class="code" dir="ltr">${esc(G.code)}</b></p>
+    <div class="row" style="margin-top:14px"><button class="btn btn-main" id="qr-sv" style="flex:1">${canShare?'مشاركة الصورة':'حفظ الصورة'}</button><button class="btn btn-ghost" id="qr-x">إغلاق</button></div></div></div>`;
+  $('#qr-x').onclick=()=>{$('#layer').innerHTML=''};
+  $('#qr-sv').onclick=async()=>{const b=await qrPng(q,G.group,G.code);if(!b)return toast('تعذّر إنشاء الصورة.');const f=new File([b],`khatma-${G.code}.png`,{type:'image/png'});
+    if(canShare){try{await navigator.share({files:[f],title:G.group,text:inviteMsg()})}catch(e){}return}
+    const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}
 function ctJoinSheet(){if(!CT)return;const ab=!!(CT.entry&&CT.entry.abroad);
   $('#layer').innerHTML=`<div class="modal"><div class="dlg ctj"><div class="big">${esc(CT.name)}</div>
     <div class="field"><label for="cj-n">الاسم ثنائياً</label><input type="text" id="cj-n" maxlength="40" autocomplete="name" value="${esc((CT.entry&&CT.entry.name)||'')}"></div>
@@ -3357,7 +3382,8 @@ function bindGHead(){const b=$('#gback');if(b)b.onclick=()=>navTo('glist');const
 function accountView(){
   return screenHead('حسابي')+modeCard()+appCard()+trashCard()+shareCard()+`<div class="card">${feedbackRow()}</div>${delAccCard()}
     <div class="acclinks"><a class="back" href="/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
-    <button class="back danger" id="logout" type="button">تسجيل الخروج</button></div>`}
+    <button class="back danger" id="logout" type="button">تسجيل الخروج</button></div>
+    <p class="sub" style="text-align:center;margin:18px 0 0">«ختمة» · الإصدار <span dir="ltr">${DIAG.v}</span></p>`}
 let DELACC=false;
 const DELACC_W='حذف حسابي';
 function delAccCard(){if(!A||A.owner)return '';

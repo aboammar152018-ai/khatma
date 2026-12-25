@@ -223,6 +223,19 @@ body.hasnav .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
 .arow{display:flex;gap:10px;align-items:flex-start;width:100%;background:none;border:0;font:inherit;color:var(--ink);text-align:start;padding:10px 0;cursor:pointer;line-height:1.7}
 .alerts li+li .arow{border-top:1px solid var(--line)}.arow .ai{flex:none}.arow .go{margin-inline-start:auto;color:var(--muted)}
 .mestats .stats{margin-top:4px}.mestats .best{font-size:12.5px;margin:8px 0 0;text-align:center}
+.wz h2{margin:6px 0 12px}.wzdots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}.wzdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.wzdots i.on{background:var(--lapis)}
+.wzseg{display:flex;margin-bottom:12px}.wzseg button{flex:1}.wzchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.wzchips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;font:inherit;color:var(--ink)}.wzchips button[aria-pressed="true"]{border-color:var(--lapis);background:var(--lapis-soft);color:var(--lapis)}
+.stl{margin:0}.strow{display:flex;align-items:center;gap:12px;padding:10px 0!important;border-bottom:1px solid var(--line)}.strow:last-child{border-bottom:0}.strow b{font-size:17px}
+.kmap{margin-top:2px}.kmc .kmap{margin:0}.prog .kmap{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.kmap summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-size:14px}.kmap summary::-webkit-details-marker{display:none}
+.kmap summary b{color:var(--lapis);font-weight:600}.kmap summary:after{content:'▾';margin-inline-start:auto;color:var(--muted,#888)}.kmap[open] summary:after{content:'▴'}
+.kgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.kc{border:1px solid var(--line);border-radius:12px;padding:8px 2px;background:var(--surface,transparent);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;font:inherit;cursor:pointer}
+.kc b{font-size:16px;font-weight:600}.kc span{font-size:13px;opacity:.6}.kc i{font-style:normal;font-size:10.5px;opacity:.75}
+.kc.ks b{font-size:13px}.kgrid:has(.ks){grid-template-columns:repeat(3,1fr)}
+.kc.ok{background:color-mix(in srgb,#2e7d43 12%,transparent);border-color:color-mix(in srgb,#2e7d43 35%,transparent)}.kc.ok span{color:#2e7d43;opacity:1}
+.kc.mid{background:color-mix(in srgb,var(--gold) 14%,transparent);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}.kc.mid span{color:var(--gold);opacity:1}
+.qrmini{flex:none;width:80px;height:80px;padding:4px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#163f63;font-size:28px;cursor:pointer;display:grid;place-items:center}.qrmini svg{border-radius:6px!important}
 .onb{display:flex;flex-direction:column;gap:10px}.onb .obtn{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit;color:var(--ink);cursor:pointer}
 .onb .obtn b{display:block}.onb .obtn .sub{font-size:13px}.onb .obtn .oi{font-size:24px;flex:none}
 .gtabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4}
@@ -583,12 +596,12 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-25c'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-25d'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
-const UNITS=[{n:1,t:'ربع حزب',s:'ثُمن الجزء'},{n:2,t:'ربع جزء',s:'نصف حزب'},{n:4,t:'نصف جزء',s:'حزب كامل'},{n:8,t:'جزء',s:'حزبان'}];
+const UNITS=[{n:1,t:'ربع حزب',s:'ثُمن الجزء'},{n:2,t:'ربع جزء',s:'نصف حزب'},{n:4,t:'نصف جزء',s:'حزب كامل'},{n:8,t:'جزء',s:'حزبان'},{n:16,t:'جزءان',s:'٤ أحزاب'},{n:24,t:'٣ أجزاء',s:'٦ أحزاب'}];
 
 function bs(arr,id,get){let lo=0,hi=arr.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(get(arr[m])<=id)lo=m;else hi=m-1}return lo}
 const surahIdx=id=>bs(Q.s,id,x=>x[1]);
@@ -612,7 +625,7 @@ const authStore={getItem:k=>{try{return sessionStorage.getItem(k)??localStorage.
   setItem:(k,v)=>{try{if(localStorage.getItem('khatma-remember')!=='0'){localStorage.setItem(k,v);sessionStorage.removeItem(k)}else{sessionStorage.setItem(k,v);localStorage.removeItem(k)}}catch(e){}},
   removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}};
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storage:authStore,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let PK=null,PKS=[],PKON=false,PKASK=false,TRASH=[],GROUPS=[],G=null,A=null,USER=null,loading=true,recovery=false,netErr='',TDB_CAN=false;
+let PREF=null,WZ=null;let PK=null,PKS=[],PKON=false,PKASK=false,TRASH=[],GROUPS=[],G=null,A=null,USER=null,loading=true,recovery=false,netErr='',TDB_CAN=false;
 const save=()=>{};
 async function load(){
   let tA=performance.now();
@@ -633,7 +646,7 @@ async function load(){
   if(PK&&!(st.group&&st.group.personal&&st.group.id===PK.id)){PK=null;return load()}
   PKS=st.pk||[];PKON=!!st.pk_on;
   if(!getMode())setMode(st.mode);
-  A={u:st.profile.email,name:st.profile.name,role:st.mode,mid:me.id,owner:!!st.owner};CT=await ctP;
+  A={u:st.profile.email,name:st.profile.name,role:st.mode,mid:me.id,owner:!!st.owner};if(!PREF||!PREF.dirty)PREF={on:!!st.profile.pref_on,t:st.profile.pref_time||'20:00'};CT=await ctP;
   GROUPS=st.groups||[];GSUM=st.gsum||[];ME=st.me||null;TRASH=st.trash||[];TDB_CAN=!!st.tdb_create;
   if(!PK&&!tabAvail(getTab()))setTab(getTab()==='tilawa'?'tadabbur':'tilawa');
   // مجموعة من النوع الآخر طُلبت صراحة (انضمام/اختيار): انتقل لتبويبها
@@ -755,6 +768,31 @@ function myKh(mid){const c=cur(), asg=wirdsFor(mid).filter(inKh), rem=asg.filter
   const m=G.members.find(x=>x.id===mid), k=m&&m.kh;
   const full=!(k&&G.khTotal)||k.assigned>=G.khTotal;
   return {asg,rem,complete:!!c&&c.endRub>=240&&asg.length>0&&rem.length===0,full,k}}
+// خريطة الختمة: قائمة منسدلة مغلقة افتراضياً، لكل مستخدم خريطته
+const KMAP={};let kmBusy=false;
+const kmOpen=()=>lsGet('khatma-map-open')==='1';
+function kmKey(){return G.id+':'+G.wirds.filter(w=>w.done[A.mid]).length+':'+(G.khStart||0)}
+async function kmLoad(){if(kmBusy||!navigator.onLine)return;kmBusy=true;const k=kmKey();
+  try{const {data,error}=await sb.rpc('kh_map',{p_group:G.id});if(!error){KMAP[k]=new Set(data||[]);if(VIEW==='home'&&!R)render()}}catch(e){}kmBusy=false}
+function kmRow(cells,c){const n=cells.length;return `<details class="kmap" id="kmap"${kmOpen()?' open':''}><summary><b>خريطة الختمة</b><span class="sub num">✓ ${AR(c.ok)} · ◐ ${AR(c.mid)} · ○ ${AR(n-c.ok-c.mid)}</span></summary>
+  <div class="kgrid">${cells.join('')}</div></details>`}
+function khMap(){if(!G||!A||G.kind==='tadabbur'||!(G.personal||A.role==='member'||selfReads())||!cur())return '';
+  const k=kmKey(),set=KMAP[k];if(!set){kmLoad();return ''}
+  const rd=new Set(set);khSeg().forEach(w=>{if(w.done[A.mid])for(let r=w.startRub;r<=w.endRub;r++)rd.add(r)});
+  const c={ok:0,mid:0},cells=[];
+  for(let j=1;j<=30;j++){let n=0;for(let r=j*8-7;r<=j*8;r++)if(rd.has(r))n++;
+    const cl=n===8?'ok':n?'mid':'';if(n===8)c.ok++;else if(n)c.mid++;
+    cells.push(`<button type="button" class="kc ${cl}" data-juz="${j}" aria-label="الجزء ${AR(j)}"><b class="num">${AR(j)}</b><span>${n===8?'✓':n?'◐':'○'}</span>${n&&n<8?`<i class="num">${AR(n)} من ٨</i>`:''}</button>`)}
+  return `<div class="card kmc">${kmRow(cells,c)}</div>`}
+function khMapT(){const T=G.tdb,me=A.mid,ready=T.topics.filter(t=>t.c>0);if(!ready.length)return '';
+  const by=new Map();ready.forEach(t=>{const x=by.get(t.s)||{s:t.s,n:0,r:0,f:t.n};x.n++;if(tReadAny(t.n,me))x.r++;by.set(t.s,x)});
+  const c={ok:0,mid:0},cells=[...by.values()].map(x=>{const cl=x.r===x.n?'ok':x.r?'mid':'';if(cl==='ok')c.ok++;else if(cl)c.mid++;
+    return `<button type="button" class="kc ks ${cl}" data-stp="${x.f}"><b>${esc(Q.s[x.s-1][0])}</b><span>${cl==='ok'?'✓':x.r?'◐':'○'}</span>${x.r&&x.r<x.n?`<i class="num">${AR(x.r)} من ${AR(x.n)}</i>`:''}</button>`});
+  return kmRow(cells,c)}
+function bindKMap(){const d=$('#kmap');if(!d)return;d.ontoggle=()=>lsSet('khatma-map-open',d.open?'1':'0');
+  d.querySelectorAll('[data-juz]').forEach(b=>b.onclick=()=>{const j=+b.dataset.juz,s=rubStart(j*8-7),e=rubEnd(j*8);
+    openReader({id:'juz'+j,juz:j,start:s,end:e,p1:pageOf(s),p2:pageOf(e),startRub:j*8-7,endRub:j*8,count:0,at:0,hours:0,done:{}})});
+  d.querySelectorAll('[data-stp]').forEach(b=>b.onclick=()=>openTopic(+b.dataset.stp))}
 function khatmaCard(){
   const w=cur(), last=w&&w.endRub>=240, num=last?G.khatmas:G.khatmas+1;
   const gpct=w?khPct(w.endRub):0, part=khFrom()>1, prev=last?G.khatmas-1:G.khatmas;
@@ -812,7 +850,7 @@ function adminView(){
   const pv=makeWird(startRub,G.unit,G.hours,Date.now());
   const ayahs=pv.end-pv.start+1, pages=pv.p2-pv.p1+1;
   const rubOpts=Array.from({length:240},(_,i)=>i+1).map(r=>`<option value="${r}" ${r===startRub?'selected':''}>${rubLabel(r)} — ${ref(rubStart(r))}</option>`).join('');
-  return '<!--gt:wird-->'+khatmaCard()+(w?`
+  return '<!--gt:wird-->'+khatmaCard()+khMap()+(w?`
   <div class="card wird">
     <p class="h"><span>الورد الحالي · ${unitName(w.count)}</span><span>${ago(w.at)}</span></p>
     <div class="range">${ref(w.start)} ← ${ref(w.end)}</div>
@@ -1010,7 +1048,7 @@ function pubAsk(go){if((G&&G.personal)||(navigator.webdriver&&!window.__pubAskFo
     <button class="btn btn-ghost" id="pa-no">إلغاء</button></div></div>`;
   $('#pa-no').onclick=()=>{$('#layer').innerHTML=''};
   $('#pa-ok').onclick=()=>{$('#layer').innerHTML='';go()}}
-function bindAdmin(){bindLate();
+function bindAdmin(){bindLate();bindKMap();
   const pv=$('#preview');if(pv)pv.onclick=()=>openReader(cur());
   const co=$('#cw-open');if(co)co.onclick=()=>{cancelOpen=true;render()};
   const cn=$('#cw-no');if(cn)cn.onclick=()=>{cancelOpen=false;render()};
@@ -1072,12 +1110,11 @@ function settingsView(){
   return screenHead(G.personal?'إعدادات ختمتي':`إعدادات «${esc(G.group)}»`)+`
   <div class="card${G.personal?' pk-hide':''}" id="invite">
     <p class="h"><span>دعوة الأعضاء</span><span>الكود: <b class="code" style="font-size:14px">${esc(G.code)}</b></span></p>
-    <div class="linkbox" dir="ltr">${esc(inviteLink())}</div>
+    <div style="display:flex;gap:10px;align-items:center"><div class="linkbox" dir="ltr" style="flex:1;min-width:0">${esc(inviteLink())}</div><button type="button" id="qr-open" class="qrmini" aria-label="كود QR">▦</button></div>
     <div class="row" style="margin-top:10px">
       <a class="btn btn-main" id="wa" href="https://wa.me/?text=${encodeURIComponent(inviteMsg())}" target="_blank" rel="noopener" style="flex:1">مشاركة على واتساب</a>
       <button class="btn btn-ghost sm" id="copy">نسخ الرابط</button>
       ${navigator.share?'<button class="btn btn-ghost sm" id="share">مشاركة…</button>':''}</div>
-    <button class="btn btn-ghost" id="qr-open" style="width:100%;margin-top:10px">▦ كود QR</button>
     <p class="sub" style="margin:8px 0 0">من يفتح الرابط ينضم للمجموعة مباشرة بعد التسجيل أو الدخول.</p>
     ${regen?confirmRow('تغيير الكود يوقف الرابط والكود الحاليين. الأعضاء الحاليون لن يتأثروا، والأعضاء الجدد يحتاجون الرابط الجديد.','rg-ok','تغيير الكود','rg-no')
       :'<button class="back" id="regen" style="margin-top:10px">تغيير كود الدعوة</button>'}
@@ -1105,7 +1142,7 @@ function bindSettings(){
   $('#sback').onclick=back;
   const ta=$('#tour-again');if(ta)ta.onclick=()=>{goHome();setTimeout(startTour,500)};
   bindAuto();
-  {const q=$('#qr-open');if(q)q.onclick=qrSheet}
+  {const q=$('#qr-open');if(q){q.onclick=qrSheet;qrLoad().then(()=>{if(q.isConnected)q.innerHTML=qrSvg(qrMake(inviteLink()))}).catch(()=>{})}}
   $('#copy').onclick=()=>{const t=inviteLink(),p=navigator.clipboard&&navigator.clipboard.writeText(t);
     const sel=()=>{const r=document.createRange();r.selectNodeContents($('.linkbox'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('حدّد الرابط وانسخه يدوياً')};
     if(p)p.then(()=>toast('نُسخ رابط الدعوة'),sel);else sel()};
@@ -1161,7 +1198,7 @@ function memberView(){
   const board=[...G.members].sort((a,b)=>pointsFor(b.id)-pointsFor(a.id));
   const bonusLeft=w&&w.bonus&&!isDone?w.at+w.bonus*H-Date.now():0;
   return `<!--gt:wird-->
-  ${khatmaCard()}${khPauseNote()}
+  ${khatmaCard()}${khMap()}${khPauseNote()}
   ${w?`<div class="card wird">
     <p class="h"><span>${isDone?'وردك لهذه المرة':'الورد الجديد'} · ${unitName(w.count)}</span><span>${ago(w.at)}</span></p>
     <div class="range">${ref(w.start)} ← ${ref(w.end)}</div>
@@ -1201,7 +1238,7 @@ function qadaCard(me){
       <span class="qbtns"><button class="btn btn-ghost sm" data-qada="${x.id}">${readPos(x)?'أكمل':'اقرأه الآن'}</button>${paperBtn(x,'back')}</span></li>`).join('')}</ul>
     ${missed.length>shown.length?`<p class="sub" style="margin:8px 0 0">و${AR(missed.length-shown.length)} أوراد أخرى تظهر بعد إتمام هذه.</p>`:''}</div>`;
 }
-function bindMember(){
+function bindMember(){bindKMap();
   const rd=$('#read');if(rd)rd.onclick=()=>openReader(cur());bindPaper();bindAhead();
   document.querySelectorAll('[data-qada]').forEach(b=>b.onclick=()=>{const w=G.wirds.find(x=>String(x.id)===b.dataset.qada);if(w)openReader(w)});
   bindLeave();
@@ -1374,9 +1411,9 @@ function tPkProg(){if(!G.personal||!G.tdb)return '';const T=G.tdb,me=A.mid,ready
   if(rd===tot)return `<div class="card khatm"><p class="h"><span>ختمتك</span><span>١٠٠٪</span></p><div class="big">تمّت ختمة التدبر</div><div class="q">${DUA}</div></div>`;
   return `<div class="card prog"><p class="h"><span>ختمتك</span><span class="num">${AR(pct)}٪</span></p>
     <div class="bar gold"><i style="width:${pct}%"></i></div>
-    <p class="sub" style="margin:6px 0 0">قرأت ${nTopics(rd)} من ${AR(tot)}</p>
+    <p class="sub" style="margin:6px 0 0">${rd?`قرأت ${nTopics(rd)} من ${AR(tot)}`:'لم تبدأ القراءة بعد'}</p>
     <p class="sub kline">🌿 ${miss?`الموضوعات الفائتة: ${AR(miss)}`:'لا موضوعات فائتة'}${st>1?` · 🔥 ${AR(st)} ${st<=10?'أوراد متتالية':'ورداً متتالياً'}`:''}</p>${eta}
-    ${fm?`<button class="btn btn-main" id="t-miss" data-n="${fm}" style="width:100%;margin-top:12px">اقرأ ما فاتك</button>`:''}</div>`}
+    ${fm?`<button class="btn btn-main" id="t-miss" data-n="${fm}" style="width:100%;margin-top:12px">اقرأ ما فاتك</button>`:''}${khMapT()}</div>`}
 function tLateCard(){if(G.personal)return '';
   const late=G.members.filter(m=>m.id!==A.mid||selfReads()).map(m=>({m,n:tMissed(m.id)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
   if(!late.length)return '';
@@ -1392,7 +1429,7 @@ function bindTLate(){document.querySelectorAll('[data-trq]').forEach(b=>b.onclic
   m.qr=true;render();toast(`أُرسل التذكير إلى ${m.name}`)})}
 function bindTopicRows(){document.querySelectorAll('[data-topic]').forEach(el=>{const op=()=>openTopic(+el.dataset.topic);el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}});
   const d=$('#tidx');if(d)d.ontoggle=()=>{tIdxOpen=d.open}}
-function bindTdbAdmin(){bindTopicRows();bindSelfRead();bindReviewCard();bindKhDone();bindTLate();
+function bindTdbAdmin(){bindTopicRows();bindKMap();bindSelfRead();bindReviewCard();bindKhDone();bindTLate();
   $('#to-settings').onclick=()=>go('settings');{const tiv=$('#to-invite');if(tiv)tiv.onclick=()=>go('settings','invite')}
   const w=tCur();
   const tm=$('#t-miss');if(tm)tm.onclick=()=>openTopic(+tm.dataset.n);
@@ -1450,7 +1487,7 @@ function tdbMemberView(){
   ${leaving?`<div class="card">${confirmRow(`الخروج من «${esc(G.group)}»؟ لن يصلك وردها بعد ذلك، ويمكنك العودة بكود الختمة.`,'lv-ok','خروج من الختمة','lv-no')}</div>`
     :'<button class="back danger" id="leave" style="align-self:center">الخروج من هذه الختمة</button>'}`;
 }
-function bindTdbMember(){bindTopicRows();bindLeave();
+function bindTdbMember(){bindTopicRows();bindKMap();bindLeave();
   const w=tCur(),rd=$('#t-read');if(rd)rd.onclick=()=>openTopic(tRange(w).find(n=>!tReadBy(w,n,A.mid))||w.f)}
 
 // ---- قارئ البطاقات ----
@@ -1834,7 +1871,7 @@ function drawReader(){
       <span class="grow sub num">صفحة ${AR(i+1)} من ${AR(total)}</span>
       <button class="fullbtn" id="fexit"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>خروج من ملء الشاشة</span></button></div></div>`:''}
     <div class="r-head"><div class="r-in"><button class="x" id="rclose" aria-label="إغلاق">✕</button>
-      <div class="r-title"><b>${w.kahf?'سورة الكهف':`${w.ahead?'الورد التالي: ':w!==cur()?'قضاء: ':''}${ref(w.start)} ← ${ref(w.end)}`}</b><span class="sub num">صفحة ${AR(i+1)} من ${AR(total)}</span></div>
+      <div class="r-title"><b>${w.kahf?'سورة الكهف':w.juz?`الجزء ${AR(w.juz)}`:`${w.ahead?'الورد التالي: ':w!==cur()?'قضاء: ':''}${ref(w.start)} ← ${ref(w.end)}`}</b><span class="sub num">صفحة ${AR(i+1)} من ${AR(total)}</span></div>
       <div class="seg mseg" role="group" aria-label="نوع المصحف"><button data-m="madinah" aria-pressed="${md}">المدينة</button><button data-m="text" aria-pressed="${!md}">نص</button></div></div>
       <div class="r-in fsz"><button class="fullbtn" id="fullbtn" style="margin-inline-end:auto"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>ملء الشاشة</span></button><span class="sub">حجم الخط</span><button id="fs-down" aria-label="تصغير الخط" ${!md&&FS<=0.8?'disabled':''}>أ−</button><button id="fs-up" aria-label="تكبير الخط" ${!md&&FS>=1.8?'disabled':''}>أ+</button></div>
       <div class="r-in" style="margin-top:8px"><div class="bar" style="flex:1"><i style="width:${100*(i+1)/total}%"></i></div></div>
@@ -1845,7 +1882,7 @@ function drawReader(){
       <div class="pg num">${AR(p)}</div></div></div>
     <div class="r-foot">${last&&canAhead(w)?`<div class="r-in" style="margin-bottom:8px"><button class="btn btn-ghost" id="rnext" style="flex:1">قراءة الورد التالي</button></div>`:''}<div class="r-in">
       <button class="btn btn-ghost" id="prev" ${i===0?'disabled':''}>السابقة</button>
-      ${last&&w.ahead?`<button class="btn btn-ok" id="done" style="flex:1">تم بحمد الله</button>`:last?(w.kahf||A.role==='member'||selfReads()?`<button class="btn btn-ok" id="done" style="flex:1" ${done?'disabled':''}>${done?'تم تسجيل قراءتك ✓':'تم بحمد الله'}</button>`:`<button class="btn btn-ghost" id="rclose2" style="flex:1">إغلاق</button>`)
+      ${last&&w.ahead?`<button class="btn btn-ok" id="done" style="flex:1">تم بحمد الله</button>`:last&&w.juz?`<button class="btn btn-ghost" id="rclose2" style="flex:1">إغلاق</button>`:last?(w.kahf||A.role==='member'||selfReads()?`<button class="btn btn-ok" id="done" style="flex:1" ${done?'disabled':''}>${done?'تم تسجيل قراءتك ✓':'تم بحمد الله'}</button>`:`<button class="btn btn-ghost" id="rclose2" style="flex:1">إغلاق</button>`)
             :`<button class="btn btn-main" id="next" style="flex:1">الصفحة التالية</button>`}
     </div></div></div>`;
   $('#rbody').scrollTop=0;
@@ -1945,7 +1982,7 @@ function finishAhead(){const n=R.w;setAhead({s:n.start,e:n.end,t:Date.now()});tr
   toast('بارك الله فيك. سيُسجَّل لك عند نزول الورد.');back()}
 let undoT=0;
 async function finish(wArg){
-  if(wArg&&!wArg.done)wArg=null;
+  if(wArg&&!wArg.done)wArg=null;if(!wArg&&R&&R.w.juz)return;
   const fromR=!wArg&&!!R, w=wArg||R.w, t=Date.now(), online=navigator.onLine;
   if(w.kahf){kahfFinish(fromR);return}
   // يظهر التأكيد فوراً، والإرسال يتم في الخلفية (ويُعاد تلقائياً لو النت فصل)
@@ -2133,7 +2170,7 @@ function autoCard(){
     <div class="switch"><label for="au-on">ينشر التطبيق الورد بنفسه في موعده</label><input type="checkbox" id="au-on" ${a.enabled?'checked':''}></div>
     ${timeSel(a.time)}
     <div class="field"><span class="lbl">الأيام</span><div class="days">${DAYS.map((d,i)=>`<button type="button" data-day="${i}" aria-pressed="${a.days.includes(i)}" aria-label="${d[1]}" title="${d[1]}">${d[0]}</button>`).join('')}</div></div>
-    <div class="field"><span class="lbl">مقدار الورد</span><div class="opts">${UNITS.map(u=>`<button type="button" data-aunit="${u.n}" aria-pressed="${a.unit===u.n}">${u.t}<small>${u.s}</small></button>`).join('')}</div>${etaLine(G.nextRub,a.unit,(a.days||[]).length||7)}</div>
+    <div class="field"><span class="lbl">مقدار الورد</span><div class="opts">${UNITS.map(u=>`<button type="button" data-aunit="${u.n}" aria-pressed="${a.unit===u.n}">${u.t}<small>${u.s}</small></button>`).join('')}</div>${UNITS.some(u=>u.n===a.unit)?'':`<span class="sub">الحالي: ${unitName(a.unit)}</span>`}${etaLine(G.nextRub,a.unit,(a.days||[]).length||7)}</div>
     <div class="field"><label for="au-hours">مدة القراءة</label><select id="au-hours">${[12,24,48,72].map(h=>`<option value="${h}" ${a.hours===h?'selected':''}>${AR(h)} ساعة</option>`).join('')}</select></div>
     <div class="preview"><div class="sub">الورد التلقائي القادم: <b>${nextRunText(a)}</b></div>
       <div class="q" style="font-size:18px">من ${ref(rubStart(r))} إلى ${ref(rubEnd(e))}</div>
@@ -2215,6 +2252,16 @@ function bindTrash(){document.querySelectorAll('[data-restore]').forEach(b=>b.on
   if(error){b.disabled=false;b.textContent='استعادة';const m=error.message||'';
     return toast(/too many/.test(m)?'وصلت للحد الأقصى (٢٠ مجموعة). احذف مجموعة أولاً.':/expired/.test(m)?'انتهت مدة الاستعادة.':errMsg(error))}
   if(data)setSelGroup(data);await refresh();scrollTo(0,0);toast(`عادت مجموعة «${t?t.name:''}» كما كانت 🌿`)})}
+// إحصائياتي (من الخادم، تُحدَّث عند فتح «حسابي»)
+let MYST=null,stBusy=false;
+async function loadStats(){if(stBusy||!navigator.onLine)return;stBusy=true;
+  try{const {data,error}=await sb.rpc('my_stats');if(!error&&data){const ch=JSON.stringify(data)!==JSON.stringify(MYST);MYST=data;if(ch&&VIEW==='account')render()}}catch(e){}stBusy=false}
+function statsCard(){const s=MYST;if(!s)return `<div class="card"><p class="h"><span>إحصائياتي</span></p><p class="sub" style="margin:0">…</p></div>`;
+  const row=(ic,t,v)=>`<li class="strow"><span aria-hidden="true">${ic}</span><span class="grow">${t}</span><b class="num">${v}</b></li>`;
+  const since=s.days_since==null?'':s.days_since===0?'اليوم':s.days_since===1?'أمس':`منذ ${daysTxt(s.days_since)}`;
+  return `<div class="card"><p class="h"><span>إحصائياتي</span></p><ul class="list stl">
+    ${row('📖','الختمات المكتملة',AR(s.khatmas))}${row('🔥','الأيام المتتالية',AR(s.streak))}${row('🏆','أطول سلسلة',AR(s.best))}
+    ${since?row('🕒','آخر قراءة',since):''}${row('📗','الأجزاء المقروءة',AR(s.juz))}${s.topics?row('💡','موضوعات التدبر',AR(s.topics)):''}</ul></div>`}
 function modeCard(){const adm=A.role==='admin';
   return `<div class="card"><p class="h"><span>الحساب</span></p>
     ${editName?`<div class="field" style="margin-top:0"><label for="nm-in">اسمك كما يظهر للمجموعة</label><input type="text" id="nm-in" maxlength="40" autocomplete="name" value="${esc(A.name)}"></div>
@@ -2881,6 +2928,96 @@ async function openPK(kind,skip){if(!skip&&pkDue())return pkAsk(kind);PKASK=fals
   if(!id){const {data,error}=await sb.rpc('my_khatma',{p_kind:kind});if(error)return toast(errMsg(error));id=data}
   PK={id,kind};if(VIEW!=='home'||curN()<2)try{history.pushState({k:'pk',n:curN()+1},'')}catch(e){}VIEW='home';comp={mode:'continue',pick:null};tdbComp=null;tCancel=false;cancelOpen=false;gAdd=false;showNotes=false;loading=true;render();await refresh();scrollTo(0,0)}
 async function leavePK(){PKASK=false;if(curN()>0)return back();navHub()}
+/* ---------- خطوات الإعداد (أول مرة لختمتي وللمشرف بعد إنشاء مجموعة) ---------- */
+const wzKey=g=>'khatma-wz-'+g;
+function wzNeed(){if(!A||!G||G.adminId!==A.mid||G.paused||lsGet(wzKey(G.id)))return false;
+  return G.kind==='tadabbur'?!!(G.tdb&&!G.tdb.wirds.length):!G.wirds.length}
+function wzInit(){const td=G.kind==='tadabbur',a=G.auto,ready=td?G.tdb.topics.filter(t=>tReady(t.n)):[];
+  WZ={gid:G.id,td,pk:!!G.personal,i:0,from:td?(ready[0]?ready[0].n:1):1,mode:'amt',unit:td?2:(G.unit||4),days:30,auto:true,time:a.time||'05:00',dd:[...(a.days||[0,1,2,3,4,5,6])],
+    hours:G.hours||24,remind:true,pts:true,bonus:true,board:false,busy:false};
+  WZ.steps=WZ.pk?['from','wird','pub','hours','alerts','points','done']:['from','wird','pub','hours','members','done'];
+  if(!td&&![1,2,4,8,16,24].includes(WZ.unit))WZ.unit=4}
+// المتبقي بعد نقطة البداية: أرباع في التلاوة، وموضوعات جاهزة في التدبر
+function wzRem(){return WZ.td?G.tdb.topics.filter(t=>tReady(t.n)&&t.n>=WZ.from).length:240-WZ.from+1}
+const wzMax=()=>WZ.td?8:80;
+function wzRange(){const r=wzRem();return {min:Math.max(1,Math.ceil(r/wzMax())),max:Math.min(365,r)}}
+function wzCalc(){const rem=wzRem(),g=wzRange(),d=Math.min(g.max,Math.max(g.min,WZ.days||g.min)),u=Math.min(wzMax(),Math.max(1,Math.ceil(rem/d)));return {u,real:Math.ceil(rem/u)}}
+const wzUnitTxt=u=>{if(WZ.td)return nTopics(u);const j=Math.floor(u/8),r=u%8,jt=j===0?'':j===1?'جزء':j===2?'جزءان':AR(j)+' أجزاء',rt=({1:'ربع حزب',2:'نصف حزب',3:'ثلاثة أرباع حزب',4:'حزب',5:'حزب وربع',6:'حزب ونصف',7:'حزب وثلاثة أرباع'})[r];return jt&&rt?jt+' و'+rt:jt||rt};
+function wzStepView(){const st=WZ.steps[WZ.i],td=WZ.td;
+  if(st==='from'){const opts=td?G.tdb.topics.filter(t=>tReady(t.n)).map(t=>`<option value="${t.n}" ${t.n===WZ.from?'selected':''}>${AR(t.n)}. ${esc(tName(t))}</option>`).join('')
+      :Array.from({length:30},(_,i)=>i*8+1).map(r=>`<option value="${r}" ${r===WZ.from?'selected':''}>الجزء ${AR((r+7)/8)} — ${ref(rubStart(r))}</option>`).join('');
+    return `<h2>من أين تبدأ؟</h2><div class="field"><select id="wz-from">${opts}</select></div>`}
+  if(st==='wird'){const g=wzRange(),c=wzCalc();
+    const amt=td?[1,2,3,4,5].map(u=>`<button type="button" data-wzu="${u}" aria-pressed="${WZ.unit===u}">${AR(u)}</button>`).join('')
+      :UNITS.map(u=>`<button type="button" data-wzu="${u.n}" aria-pressed="${WZ.unit===u.n}">${u.t}<small>${u.s}</small></button>`).join('');
+    const chips=[3,7,10,15,20,30,40,60,90,120,180,240].filter(d=>d>=g.min&&d<=g.max);
+    return `<h2>وِردك</h2><div class="seg tabs wzseg" role="group"><button data-wzm="amt" aria-pressed="${WZ.mode==='amt'}">بالمقدار</button><button data-wzm="days" aria-pressed="${WZ.mode==='days'}">بالأيام</button></div>
+      ${WZ.mode==='amt'?`<div class="field"><div class="opts">${amt}</div>${td?'<span class="sub">موضوعات في كل ورد</span>':''}</div>`
+      :`<div class="field"><label for="wz-days">أختم في</label><div style="display:flex;align-items:center;gap:8px"><input type="number" id="wz-days" inputmode="numeric" min="${g.min}" max="${g.max}" value="${WZ.days}" style="flex:1"><span>يوماً</span></div>
+        <div class="wzchips">${chips.map(d=>`<button type="button" data-wzd="${d}" aria-pressed="${WZ.days===d}">${AR(d)}</button>`).join('')}</div>
+        <p class="sub" id="wz-res" style="margin:10px 0 0"><b style="color:var(--ink)">وِردك: ${wzUnitTxt(c.u)} كل يوم</b>${c.real!==WZ.days?` · تختم في ${daysTxt(c.real)}`:''}</p>
+        <p class="sub" style="margin:4px 0 0">من ${AR(g.min)} إلى ${AR(g.max)} يوماً</p></div>`}`}
+  if(st==='pub')return `<h2>النشر</h2><div class="switch"><label for="wz-auto"><b>تلقائي</b></label><input type="checkbox" id="wz-auto" ${WZ.auto?'checked':''}></div>
+      ${WZ.auto?`${timeSel(WZ.time)}<div class="field"><span class="lbl">الأيام</span><div class="days">${DAYS.map((d,i)=>`<button type="button" data-wzday="${i}" aria-pressed="${WZ.dd.includes(i)}" aria-label="${d[1]}">${d[0]}</button>`).join('')}</div></div>`:''}`;
+  if(st==='hours')return `<h2>مدة القراءة</h2><div class="field"><div class="opts">${[12,24,48,72].map(h=>`<button type="button" data-wzh="${h}" aria-pressed="${WZ.hours===h}">${AR(h)} ساعة</button>`).join('')}</div></div>`;
+  const sw=(id,t,on)=>`<div class="switch" style="margin-top:12px"><label for="${id}">${t}</label><input type="checkbox" id="${id}" ${on?'checked':''}></div>`;
+  if(st==='alerts')return `<h2>التنبيهات</h2>${sw('wz-rm','تذكير قبل نهاية الوقت بساعة',WZ.remind)}${prefRow()}`;
+  if(st==='points')return `<h2>النقاط</h2>${sw('wz-pts','احتساب النقاط',WZ.pts)}${sw('wz-bn','+٥ عند الإتمام مبكراً',WZ.bonus)}`;
+  if(st==='members')return `<h2>الأعضاء</h2>${sw('wz-rm','تذكير من لم يقرأ قبل نهاية الوقت',WZ.remind)}${sw('wz-pts','إظهار النقاط',WZ.pts)}${sw('wz-bn','مكافأة المبادرين +٥',WZ.bonus)}${sw('wz-bd','إظهار الترتيب',WZ.board)}`;
+  return `<div style="text-align:center"><div style="font-size:40px">✅</div><h2>${WZ.pk?'تم إعداد ختمتك':'تم إنشاء المجموعة'}</h2>
+    ${WZ.pk?'':`<button type="button" id="qr-open" class="qrmini" style="margin:12px auto" aria-label="كود QR">▦</button><p><b class="code" dir="ltr">${esc(G.code)}</b></p>
+      <a class="btn btn-main" href="https://wa.me/?text=${encodeURIComponent(inviteMsg())}" target="_blank" rel="noopener" style="width:100%;margin-top:6px">مشاركة الرابط</a>`}
+    <p class="sub" style="margin:12px 0 0">للتعديل: ⚙ الإعدادات</p></div>`}
+function wzView(){const n=WZ.steps.length-1,last=WZ.steps[WZ.i]==='done';
+  return `<div class="card wz">${last?'':`<div class="wzdots">${Array.from({length:n},(_,k)=>`<i class="${k<=WZ.i?'on':''}"></i>`).join('')}</div>`}
+    ${wzStepView()}
+    <div class="row" style="margin-top:18px">${last?'<button class="btn btn-main" id="wz-end" style="flex:1">ابدأ</button>'
+      :`${WZ.i?'<button class="btn btn-ghost" id="wz-back">› رجوع</button>':''}<button class="btn btn-main" id="wz-next" style="flex:1" ${WZ.busy?'disabled':''}>${WZ.steps[WZ.i+1]==='done'?(WZ.busy?'جارٍ الحفظ…':'حفظ'):'التالي'}</button>`}</div>
+    ${last?'':'<button class="back" id="wz-skip" style="margin-top:10px">تخطٍّ</button>'}</div>`}
+function wzRead(){const v=id=>$(id);const st=WZ.steps[WZ.i];
+  if(st==='from'&&v('#wz-from'))WZ.from=+v('#wz-from').value;
+  if(st==='wird'&&v('#wz-days')){const g=wzRange();WZ.days=Math.min(g.max,Math.max(g.min,+v('#wz-days').value||g.min))}
+  if(st==='pub'&&WZ.auto&&v('#au-h'))WZ.time=timeVal();
+  if(v('#wz-rm'))WZ.remind=v('#wz-rm').checked;if(v('#wz-pts'))WZ.pts=v('#wz-pts').checked;if(v('#wz-bn'))WZ.bonus=v('#wz-bn').checked;if(v('#wz-bd'))WZ.board=v('#wz-bd').checked}
+async function wzSave(){const c=wzCalc(),days=WZ.mode==='days';
+  const u=days?c.u:WZ.unit,set={auto_enabled:WZ.auto,auto_time:WZ.time,auto_days:WZ.dd,auto_unit:u,auto_hours:WZ.hours};
+  if(!WZ.td){set.unit=days?[1,2,4,8,16,24].find(x=>x>=u)||24:u;set.hours=WZ.hours}
+  if(!(await khRestart(WZ.from,set)))return false;
+  const {error}=await sb.from('groups').update({remind_enabled:WZ.remind,show_points:WZ.pts,show_board:WZ.board,bonus_enabled:WZ.bonus,bonus_hours:6}).eq('id',WZ.gid);
+  if(error){toast('تعذّر الحفظ، حاول مرة أخرى');return false}
+  await prefSave();lsSet(wzKey(WZ.gid),'1');await refresh();return true}
+function wzBind(){const q=s=>document.querySelectorAll(s);
+  const re=()=>{wzRead();render()};
+  q('[data-wzm]').forEach(b=>b.onclick=()=>{wzRead();WZ.mode=b.dataset.wzm;render()});
+  q('[data-wzu]').forEach(b=>b.onclick=()=>{WZ.unit=+b.dataset.wzu;render()});
+  q('[data-wzd]').forEach(b=>b.onclick=()=>{WZ.days=+b.dataset.wzd;render()});
+  q('[data-wzh]').forEach(b=>b.onclick=()=>{WZ.hours=+b.dataset.wzh;render()});
+  q('[data-wzday]').forEach(b=>b.onclick=()=>{wzRead();const d=+b.dataset.wzday;WZ.dd=WZ.dd.includes(d)?WZ.dd.filter(x=>x!==d):[...WZ.dd,d].sort();render()});
+  const dy=$('#wz-days');if(dy)dy.oninput=()=>{const g=wzRange();WZ.days=+dy.value||0;document.querySelectorAll('[data-wzd]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.wzd===WZ.days)));if(WZ.days>=g.min&&WZ.days<=g.max){const c=wzCalc(),r=$('#wz-res');if(r)r.innerHTML=`<b style="color:var(--ink)">وِردك: ${wzUnitTxt(c.u)} كل يوم</b>${c.real!==WZ.days?` · تختم في ${daysTxt(c.real)}`:''}`}};
+  const au=$('#wz-auto');if(au)au.onchange=()=>{wzRead();WZ.auto=au.checked;render()};
+  const fr=$('#wz-from');if(fr)fr.onchange=()=>{WZ.from=+fr.value};
+  bindPref();
+  const bk=$('#wz-back');if(bk)bk.onclick=()=>{wzRead();WZ.i--;render()};
+  const nx=$('#wz-next');if(nx)nx.onclick=async()=>{wzRead();
+    if(WZ.steps[WZ.i]==='pub'&&WZ.auto&&!WZ.dd.length)return toast('اختر يوماً واحداً على الأقل.');
+    if(WZ.steps[WZ.i]==='wird'&&WZ.mode==='days'){const g=wzRange();const v=+($('#wz-days')||{}).value;if(!(v>=g.min&&v<=g.max))return toast(`اختر من ${AR(g.min)} إلى ${AR(g.max)} يوماً`)}
+    if(WZ.steps[WZ.i+1]==='done'){WZ.busy=true;render();const ok=await wzSave();WZ.busy=false;if(!ok)return render()}
+    WZ.i++;render();scrollTo(0,0)};
+  const sk=$('#wz-skip');if(sk)sk.onclick=()=>{lsSet(wzKey(WZ.gid),'1');WZ=null;render()};
+  const en=$('#wz-end');if(en)en.onclick=()=>{WZ=null;render();scrollTo(0,0)};
+  const qo=$('#qr-open');if(qo){qo.onclick=qrSheet;qrLoad().then(()=>{if(qo.isConnected)qo.innerHTML=qrSvg(qrMake(inviteLink()))}).catch(()=>{})}}
+// يُستدعى من render: يعرض الخطوات بدل الصفحة لو لزم
+function wzTry(err){if(WZ&&(!G||WZ.gid!==G.id))WZ=null;if(!WZ&&!wzNeed())return false;if(!WZ)wzInit();
+  $('#view').innerHTML=err+(G.personal?pkHead():gHead())+wzView();wzBind();if(G.personal){const b=$('#pk-back');if(b)b.onclick=leavePK;const st=$('#g-set');if(st)st.onclick=()=>go('settings')}else bindGHead();return true}
+// وقت القراءة المفضّل (يُحفظ في الملف الشخصي)
+function prefRow(){const p=PREF||{on:false,t:'20:00'};
+  return `<div class="switch" style="margin-top:12px"><label for="pf-on">وقت القراءة المفضّل</label><input type="checkbox" id="pf-on" ${p.on?'checked':''}></div>${p.on?`<div id="pf-t">${timeSel(p.t).replace(/(id|for|labelledby)="au-/g,'$1="pf-')}</div>`:''}`}
+function prefTime(){const h=+$('#pf-h').value%12+(+$('#pf-ap').value?12:0),m=+$('#pf-m').value;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+function bindPref(){const o=$('#pf-on');if(!o)return;if(!PREF)PREF={on:false,t:'20:00'};
+  o.onchange=()=>{if(WZ)wzRead();PREF.on=o.checked;PREF.dirty=true;render();if(!WZ)prefSave()};
+  ['#pf-h','#pf-m','#pf-ap'].forEach(s=>{const e=$(s);if(e)e.onchange=()=>{PREF.t=prefTime();PREF.dirty=true;if(!WZ)prefSave()}})}
+async function prefSave(){if(!PREF||!PREF.dirty)return;const {error}=await sb.rpc('set_pref_time',{p_on:PREF.on,p_time:PREF.t,p_tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Riyadh'});
+  if(!error){PREF.dirty=false;if(!WZ)toast(PREF.on?`يصلك تذكير يومي ${AR(PREF.t.slice(0,2))}:${AR(PREF.t.slice(3))}`:'أُوقف تذكير وقت القراءة')}}
 /* ---------- مسابقة التدبر «هدى للمتقين» (تظهر حسب مفتاح النشر في قاعدة البيانات) ---------- */
 let CT=null,CX=null,CR=null,CO=null;
 const CT_AYAH='ذَٰلِكَ ٱلۡكِتَٰبُ لَا رَيۡبَۛ فِيهِۛ هُدٗى لِّلۡمُتَّقِينَ';
@@ -3224,6 +3361,7 @@ function render(){
   if(G&&GSET)setGset(null);
   if(PK&&G&&G.personal){const TD=G.kind==='tadabbur';$('#gname').textContent=G.group;
     if(VIEW==='settings'){$('#view').innerHTML=err+settingsView();bindSettings();return}
+    if(wzTry(err))return;
     $('#view').innerHTML=err+pkHead()+(TD?tdbAdminView():adminView()).replace(/<!--gt:\w+-->/g,'')+`<div class="card">${feedbackRow()}</div>`;
     if(TD)bindTdbAdmin();else bindAdmin();bindGHead();toFb();kShareAsk();khAsk();return}
   if(VIEW==='hub'){$('#gname').textContent='ختمة القرآن الكريم';$('#view').innerHTML=err+hubView();bindHub();return}
@@ -3231,6 +3369,7 @@ function render(){
   if(VIEW==='glist'||!kindOK){$('#gname').textContent=kindName(getTab());$('#view').innerHTML=err+glistView();bindGlist();return}
   if(ctIs()&&VIEW!=='settings'){$('#gname').textContent=CT.name;$('#view').innerHTML=err+ctView();bindCtView();return}
   if(VIEW==='settings'&&A.role==='admin'){$('#view').innerHTML=err+settingsView();bindSettings();return}
+  if(A.role==='admin'&&VIEW!=='settings'&&wzTry(err))return;
   const TD=G.kind==='tadabbur';lsSet('khatma-lastg','1');
   $('#view').innerHTML=err+gHead()+gtWrap((TD?(A.role==='admin'?tdbAdminView():tdbMemberView()):(A.role==='admin'?adminView():memberView()))+(A.role==='admin'?'<!--gt:rank-->'+rankCard()+(TD?'':'<!--gt:prev-->'+prevAdminCard()):''));bindGtabs();
   bindGHead();if(TD)A.role==='admin'?bindTdbAdmin():bindTdbMember();else{A.role==='admin'?bindAdmin():bindMember()}kShareAsk();maybeTour();if(A.role==='admin')khAsk();
@@ -3380,7 +3519,7 @@ function prevAdminCard(){const ws=G.wirds.filter(x=>x!==cur()).slice(-10).revers
 const gHead=()=>`<div class="gbar ghead"><button class="back" id="gback" type="button">› ${kindName(G.kind)}</button><span class="ghr"><span class="sub">${G.kind==='tadabbur'?'الختمة':'المجموعة'}: <b style="color:var(--ink)">${esc(G.group)}</b></span>${A.role==='admin'?'<button class="btn btn-ghost sm" id="g-set" type="button">⚙ الإعدادات</button>':''}</span></div>`;
 function bindGHead(){const b=$('#gback');if(b)b.onclick=()=>navTo('glist');const st=$('#g-set');if(st)st.onclick=()=>go('settings')}
 function accountView(){
-  return screenHead('حسابي')+modeCard()+appCard()+trashCard()+shareCard()+`<div class="card">${feedbackRow()}</div>${delAccCard()}
+  return screenHead('حسابي')+statsCard()+modeCard()+`<div class="card"><p class="h"><span>التذكير</span></p>${prefRow().replace('margin-top:12px','margin-top:0')}</div>`+appCard()+trashCard()+shareCard()+`<div class="card">${feedbackRow()}</div>${delAccCard()}
     <div class="acclinks"><a class="back" href="/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
     <button class="back danger" id="logout" type="button">تسجيل الخروج</button></div>
     <p class="sub" style="text-align:center;margin:18px 0 0">«ختمة» · الإصدار <span dir="ltr">${DIAG.v}</span></p>`}
@@ -3403,7 +3542,7 @@ function bindDelAcc(){const o=$('#da-open');if(o)o.onclick=()=>{DELACC=true;rend
     clearLocal();clearOtp();setGset(null);A=null;G=null;USER=null;GROUPS=[];GSUM=[];NOTES=[];gAdd=false;OFF=null;PK=null;BOOTG=true;
     AU={role:null,tab:'login',err:'',info:'حُذف حسابك. نسأل الله أن يتقبل منك ما قرأت 🌿'};
     const n=curN();if(n>0){NAVP='hub';history.go(-n);return}try{history.replaceState({k:'hub',n:0},'')}catch(e){}VIEW='hub';render();scrollTo(0,0)}}
-function bindAccount(){$('#sback').onclick=back;bindModeCard();bindAppCard();bindTrash();bindShareCard();bindDelAcc();
+function bindAccount(){$('#sback').onclick=back;bindPref();loadStats();bindModeCard();bindAppCard();bindTrash();bindShareCard();bindDelAcc();
   $('#logout').onclick=async()=>{
     if(getQ().length&&!navigator.onLine)return toast('عندك قراءات لم تُرسل بعد. اتصل بالإنترنت أولاً ثم اخرج.');
     await flushQueue();await disablePush();await sb.auth.signOut();clearLocal();clearOtp();setGset(null);A=null;G=null;USER=null;GROUPS=[];GSUM=[];NOTES=[];gAdd=false;OFF=null;PK=null;BOOTG=true;

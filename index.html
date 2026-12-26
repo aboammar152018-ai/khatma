@@ -235,7 +235,7 @@ body.hasnav .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
 .kc.ks b{font-size:13px}.kgrid:has(.ks){grid-template-columns:repeat(3,1fr)}
 .kc.ok{background:color-mix(in srgb,#2e7d43 12%,transparent);border-color:color-mix(in srgb,#2e7d43 35%,transparent)}.kc.ok span{color:#2e7d43;opacity:1}
 .kc.mid{background:color-mix(in srgb,var(--gold) 14%,transparent);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}.kc.mid span{color:var(--gold);opacity:1}
-.qrmini{flex:none;width:80px;height:80px;padding:4px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#163f63;font-size:28px;cursor:pointer;display:grid;place-items:center}.qrmini svg{border-radius:6px!important}
+.qrmini{flex:none;width:80px;height:80px;padding:4px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#163f63;font-size:28px;cursor:pointer;display:grid;place-items:center}.qrmini.qrbig{width:180px;height:180px;margin:4px auto 12px;padding:8px}.qrmini svg{border-radius:6px!important}
 .onb{display:flex;flex-direction:column;gap:10px}.onb .obtn{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit;color:var(--ink);cursor:pointer}
 .onb .obtn b{display:block}.onb .obtn .sub{font-size:13px}.onb .obtn .oi{font-size:24px;flex:none}
 .gtabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4}
@@ -596,7 +596,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-25e'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-26a'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1110,12 +1110,12 @@ function settingsView(){
   return screenHead(G.personal?'إعدادات ختمتي':`إعدادات «${esc(G.group)}»`)+`
   <div class="card${G.personal?' pk-hide':''}" id="invite">
     <p class="h"><span>دعوة الأعضاء</span><span>الكود: <b class="code" style="font-size:14px">${esc(G.code)}</b></span></p>
-    <div style="display:flex;gap:10px;align-items:center"><div class="linkbox" dir="ltr" style="flex:1;min-width:0">${esc(inviteLink())}</div><button type="button" id="qr-open" class="qrmini" aria-label="كود QR">▦</button></div>
+    <button type="button" id="qr-open" class="qrmini qrbig" aria-label="كود QR">▦</button>
+    <div class="linkbox" dir="ltr">${esc(inviteLink())}</div>
     <div class="row" style="margin-top:10px">
       <a class="btn btn-main" id="wa" href="https://wa.me/?text=${encodeURIComponent(inviteMsg())}" target="_blank" rel="noopener" style="flex:1">مشاركة على واتساب</a>
       <button class="btn btn-ghost sm" id="copy">نسخ الرابط</button>
       ${navigator.share?'<button class="btn btn-ghost sm" id="share">مشاركة…</button>':''}</div>
-    <p class="sub" style="margin:8px 0 0">من يفتح الرابط ينضم للمجموعة مباشرة بعد التسجيل أو الدخول.</p>
     ${regen?confirmRow('تغيير الكود يوقف الرابط والكود الحاليين. الأعضاء الحاليون لن يتأثروا، والأعضاء الجدد يحتاجون الرابط الجديد.','rg-ok','تغيير الكود','rg-no')
       :'<button class="back" id="regen" style="margin-top:10px">تغيير كود الدعوة</button>'}
   </div>

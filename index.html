@@ -596,7 +596,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-26b'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-26c'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2126,8 +2126,9 @@ async function goGroup(g){if(!g)return;const k=gkind(g);
   if(VIEW!=='home')goHome();loading=true;render();await refresh();scrollTo(0,0)}
 // فتح التطبيق من إشعار: يذهب لمجموعة أحدث تنبيه غير مقروء
 let fromPush=/[?&]push=1/.test(location.search);
-function pushJump(){if(!fromPush||!A)return;fromPush=false;try{history.replaceState(history.state,'',location.pathname+location.hash)}catch(e){}
-  const n=NOTES.find(x=>!x.read&&Date.now()-new Date(x.t).getTime()<3*864e5);const g=n&&noteGroup(n);if(g&&!(G&&G.id===g.id&&getTab()===gkind(g)))goGroup(g)}
+function pushJump(){if(!fromPush||!A)return;fromPush=false;try{const u=new URL(location.href);u.searchParams.delete('push');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}
+  const n=NOTES.find(x=>!x.read&&Date.now()-new Date(x.t).getTime()<3*864e5);
+  if(n&&CT&&!CTM&&!TWA&&String(n.text).startsWith('«'+CT.name+'»')){location.href=CT_URL;return}const g=n&&noteGroup(n);if(g&&!(G&&G.id===g.id&&getTab()===gkind(g)))goGroup(g)}
 function getSelGroup(){const k=gKey();try{return localStorage.getItem(k)||(selGroupMem||{})[k]||null}catch(e){return (selGroupMem||{})[k]||null}}
 function setSelGroup(id){const k=gKey();selGroupMem=selGroupMem||{};selGroupMem[k]=id;try{if(id)localStorage.setItem(k,id);else localStorage.removeItem(k)}catch(e){}}
 function groupBar(){
@@ -2218,10 +2219,14 @@ function clearPJ(){PJ=null;lsSet('khatma-join',null);lsSet('khatma-joinby',null)
 const isMC=c=>/^KM/i.test(String(c||'').replace(/[^A-Z0-9]/gi,''));
 // الانضمام برابط عضو: طلب ينتظر موافقة المشرف
 async function joinMC(code){const {data,error}=await sb.rpc('join_by_mcode',{p_code:normCode(code),p_by:lsGet('khatma-joinby')});if(error)throw error;return data}
-// رابط المسابقة ?contest=slug
-(()=>{try{const c=new URLSearchParams(location.search).get('contest');
-  if(c){lsSet('khatma-ctx',c.trim().slice(0,30));history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}})();
-const ctxCard=()=>lsGet('khatma-ctx')?`<div class="card invite"><p class="h" style="margin:0 0 4px"><span>🏆 دعوة لمسابقة التدبر</span></p><p class="sub" style="margin:0">سجّل دخولك أو أنشئ حساباً جديداً، وبعدها تُفتح لك شاشة الاشتراك في المسابقة مباشرة.</p></div>`:'';
+// المسابقة صفحة منفصلة: تظهر فقط من رابطها ?contest=slug (huda.html)، ولا تظهر داخل التطبيق
+// داخل تطبيق أندرويد (TWA) لا وجود للمسابقة: رابطها يفتح الرئيسية عادي
+const TWA=(()=>{try{if(document.referrer.startsWith('android-app://'))sessionStorage.setItem('khatma-twa','1');return sessionStorage.getItem('khatma-twa')==='1'}catch(e){return false}})();
+const CTM=(()=>{try{const q=new URLSearchParams(location.search),c=q.get('contest');
+  if(c&&!TWA){lsSet('khatma-ctx',c.trim().slice(0,30));return true}
+  if(c){q.delete('contest');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}lsSet('khatma-ctx',null);return false})();
+const CT_URL=location.origin+'/huda.html';
+const ctxCard=()=>CTM&&lsGet('khatma-ctx')?`<div class="card invite"><p class="h" style="margin:0 0 4px"><span>🏆 دعوة لمسابقة التدبر</span></p><p class="sub" style="margin:0">سجّل دخولك أو أنشئ حساباً جديداً، وبعدها تُفتح لك شاشة الاشتراك في المسابقة مباشرة.</p></div>`:'';
 async function resolvePJ(){if(!PJ||PJ.name||PJ.bad||!navigator.onLine)return;
   const {data,error}=await sb.rpc('check_group_code',{p_code:PJ.code});
   if(error)return;if(data)PJ.name=data;else PJ.bad=true;render()}
@@ -3034,7 +3039,7 @@ async function prefSave(){if(!PREF||!PREF.dirty)return;const {error}=await sb.rp
 /* ---------- مسابقة التدبر «هدى للمتقين» (تظهر حسب مفتاح النشر في قاعدة البيانات) ---------- */
 let CT=null,CX=null,CR=null,CO=null;
 const CT_AYAH='ذَٰلِكَ ٱلۡكِتَٰبُ لَا رَيۡبَۛ فِيهِۛ هُدٗى لِّلۡمُتَّقِينَ';
-const ctIs=()=>!!(CT&&G&&G.id===CT.gid&&!G.personal);
+const ctIs=()=>!!(CTM&&CT&&G&&G.id===CT.gid&&!G.personal);
 const ctL=k=>(CT&&CT.labels&&CT.labels[k])||'';
 const ctDays=d=>Math.round((Date.parse(d)-Date.parse(CT.ld))/864e5);
 const ctDw=n=>n===1?'يوم واحد':n===2?'يومين':n<=10?`${AR(n)} أيام`:`${AR(n)} يوماً`;
@@ -3073,7 +3078,7 @@ function ctLine(){const c=CT,st=(c.final||{}).st;
   if(st==='closed')return ['انتهى موعد الامتحان النهائي.','ct-open','صفحة المسابقة'];
   const d=ctDays(c.study_from);
   return [d>0?`تبدأ المذاكرة بعد ${ctDw(d)}، ${ctL('study')}.`:`قرأت ${AR(c.reads)} من ${AR(c.total)} موضوعاً · الامتحان ${ctL('exam')}`,'ct-open','ادخل المسابقة']}
-function ctCard(){if(!CT||!A)return '';const [line,id,lbl]=ctLine();
+function ctCard(){if(!CTM||!CT||!A)return '';const [line,id,lbl]=ctLine();
   return `<div class="card ctc"><div class="ctc-top"><span>مسابقة التدبر</span>${CT.test?'<span class="ctc-tag">معاينة للمالك فقط</span>':''}</div>
     <div class="ctc-name">${esc(CT.name)}</div><div class="ctc-ay">﴿${CT_AYAH}﴾</div>
     <p class="ctc-line">${line}</p>${id?`<button class="btn ctc-btn" id="${id}">${lbl}</button>`:''}${CT.owner?'<button class="btn" id="ct-hown" style="width:100%;margin-top:8px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(214,180,98,.5)">🛠 لوحة المسابقة</button>':''}</div>`}
@@ -3081,6 +3086,11 @@ function ctOpen(){if(!CT)return;if(!CT.member)return ctJoinSheet();openGroupId(C
 function bindCtCard(){const j=$('#ct-join');if(j)j.onclick=ctJoinSheet;const o=$('#ct-open');if(o)o.onclick=ctOpen;const w=$('#ct-hown');if(w)w.onclick=()=>{CO=null;go('cowner');ctLoadOwner()};
   if(CT&&A&&lsGet('khatma-ctx')){lsSet('khatma-ctx',null);if(CT.entry)setTimeout(ctOpen,300);else if(CT.signup_open)setTimeout(ctJoinSheet,300)}}
 
+// ---- صفحة المسابقة المنفصلة ----
+let ctAuto=false;
+function ctLanding(){return CT?ctCard()+'<button class="back" id="ct-app">› فتح التطبيق</button>':'<div class="card"><p style="margin:0">المسابقة غير متاحة الآن.</p></div><button class="back" id="ct-app">› فتح التطبيق</button>'}
+function bindCtLanding(){bindCtCard();const a=$('#ct-app');if(a)a.onclick=()=>{location.href='/'};
+  if(CT&&CT.member&&!ctAuto){ctAuto=true;setTimeout(ctOpen,0)}}
 // ---- الاشتراك ----
 // كود QR لرابط الدعوة (المكتبة تُحمّل عند الحاجة فقط)
 let qrLib=null;
@@ -3163,7 +3173,7 @@ function ctView(){const c=CT,w=tCur(),pr=c.practice||{},fn=c.final||{},st=fn.st;
     else if(st==='open')fin=`<p style="margin:0 0 12px">${c.test?'متاح لك للتجربة قبل النشر.':'مفتوح اليوم حتى ١١:٣٠ مساءً بتوقيت مصر.'} ${AR(c.count)} سؤالاً في ${AR(c.minutes)} دقيقة، ومحاولة واحدة.</p><button class="btn btn-main" id="ct-final" style="width:100%">ابدأ الامتحان النهائي</button>`;
     else if(st==='closed')fin='<p style="margin:0">انتهى موعد الامتحان النهائي.</p>';
     else{const d=ctDays(c.exam_day);fin=`<p style="margin:0">${ctL('exam')} · ${AR(c.count)} سؤالاً في ${AR(c.minutes)} دقيقة، ومحاولة واحدة.</p>${d>0?`<p class="sub" style="margin:4px 0 0">باقٍ ${ctDw(d)}</p>`:''}`}}
-  return `<button class="back" id="ct-back" style="margin-bottom:4px">› الرئيسية</button>
+  return `<button class="back" id="ct-back" style="margin-bottom:4px">› فتح التطبيق</button>
   <div class="card ctc"><div class="ctc-top"><span>مسابقة التدبر</span>${c.test?'<span class="ctc-tag">معاينة للمالك فقط</span>':''}</div>
     <div class="ctc-name">${esc(c.name)}</div><div class="ctc-ay">﴿${CT_AYAH}﴾</div>${dates}
     ${c.entry?`<p class="ctc-line">مشترك باسم: ${esc(c.entry.name)}</p>`:c.signup_open?'<button class="btn ctc-btn" id="ct-join">اشترك في المسابقة</button>':'<p class="ctc-line">انتهى موعد الاشتراك.</p>'}</div>
@@ -3180,7 +3190,7 @@ function ctView(){const c=CT,w=tCur(),pr=c.practice||{},fn=c.final||{},st=fn.st;
   ${c.owner?`<div class="card ownrow"><div class="row"><span class="grow"><b>🛠 لوحة المسابقة</b><br><span class="sub">${c.published?'منشورة للجميع':'غير منشورة: لا يراها غيرك'}</span></span><button class="btn btn-ghost sm" id="ct-own">فتح</button></div>
     ${c.test&&c.entry?'<button class="back" id="ct-rst" style="margin-top:10px">مسح تجربتي (الامتحانات والبلاغات)</button>':''}</div>`:''}`}
 function bindCtView(){bindTopicRows();const b=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
-  b('ct-back',()=>navTo('hub'));b('ct-join',ctJoinSheet);
+  b('ct-back',()=>{location.href='/'});b('ct-join',ctJoinSheet);
   b('ct-read',()=>{const w=tCur();if(w)openTopic(tRange(w).find(n=>!tReadBy(w,n,A.mid))||w.f)});
   b('ct-prac',e=>ctStart('practice',e.currentTarget));
   b('ct-final',e=>CT.final.st==='running'?ctStart('final',e.currentTarget):ctFinalAsk());
@@ -3193,7 +3203,7 @@ function bindCtView(){bindTopicRows();const b=(id,f)=>{const e=$('#'+id);if(e)e.
     $('#rs-no').onclick=()=>{$('#layer').innerHTML=''};
     $('#rs-ok').onclick=async e=>{e.currentTarget.disabled=true;const {error}=await sb.rpc('contest_owner_reset_me');$('#layer').innerHTML='';
       if(error)return toast(ctErr(error));await ctReload();render();toast('تم مسح تجربتك')}})}
-async function ctInvite(){const url=location.origin,text=`🏆 مسابقة «${CT.name}» في تدبر سورة الفاتحة والجزء الأول من سورة البقرة، مع تطبيق «ختمة».\nالاشتراك حتى ${ctL('signup')}، والامتحان ${ctL('exam')}.\n${url}`;
+async function ctInvite(){const url=CT_URL,text=`🏆 مسابقة «${CT.name}» في تدبر سورة الفاتحة والجزء الأول من سورة البقرة، مع تطبيق «ختمة».\nالاشتراك حتى ${ctL('signup')}، والامتحان ${ctL('exam')}.\n${url}`;
   if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text);toast('نُسخ نص الدعوة')}catch(e){toast(url)}}
 function ctFinalAsk(){
@@ -3365,7 +3375,7 @@ function render(){
   $('#gname').textContent=TABE?'ختمة التدبر':G&&!TILE?G.group:'ختمة القرآن الكريم';
   const un=A?unreadCount():0;
   $('#hdr').innerHTML='';
-  bnavDraw(un);
+  if(CTM){const b=$('#bnav');if(b)b.remove()}else bnavDraw(un);
   const qn=getQ().length;
   const err=(netErr?`<p class="err" role="alert">${esc(netErr)}</p>`:'')+(A&&OFF?`<p class="offbar" role="status">غير متصل بالإنترنت · آخر تحديث ${ago(OFF)}${qn?` · ${AR(qn)} ${qn>2?'قراءات':'قراءة'} في انتظار الإرسال`:''}</p>`:'');
   if(loading){$('#view').innerHTML=`<div class="hero"><div class="logo">ختمة</div><p class="sub">جارٍ التحميل…</p></div>`;return}
@@ -3374,9 +3384,11 @@ function render(){
   if(VIEW==='feedback'){$('#view').innerHTML=feedbackView();bindFeedback();return}
   const toFb=()=>{const f=$('#to-fb');if(f)f.onclick=()=>go('feedback')};
   if(recovery||!A){$('#view').innerHTML=err+authView()+(recovery?'':`<div class="fbauth">${feedbackRow()}</div>`);bindAuth();toFb();return}
+  if(CTM){if(VIEW==='cowner'&&CT&&CT.owner){$('#gname').textContent='لوحة المسابقة';$('#view').innerHTML=err+ctOwnerView();bindCtOwner();return}
+    if(ctIs()){$('#gname').textContent=CT.name;$('#view').innerHTML=err+ctView();bindCtView();return}
+    $('#gname').textContent='مسابقة التدبر';$('#view').innerHTML=err+ctLanding();bindCtLanding();return}
   if(VIEW==='notes'){$('#gname').textContent='التنبيهات';$('#view').innerHTML=err+notesView();bindNotes();return}
   if(VIEW==='owner'&&A.owner){$('#view').innerHTML=err+ownerView();bindOwner();return}
-  if(VIEW==='cowner'&&CT&&CT.owner){$('#gname').textContent='لوحة المسابقة';$('#view').innerHTML=err+ctOwnerView();bindCtOwner();return}
   if(VIEW==='review'&&A.owner&&G&&G.tdb){$('#view').innerHTML=err+reviewView();bindReview();return}
   if(VIEW==='newkh'&&G&&G.adminId===A.mid){$('#view').innerHTML=err+newKhView();bindNewKh();return}
   if(VIEW==='account'){$('#gname').textContent='حسابي';$('#view').innerHTML=err+accountView();bindAccount();toFb();return}

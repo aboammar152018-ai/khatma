@@ -596,7 +596,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-26a'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-26b'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -646,7 +646,7 @@ async function load(){
   if(PK&&!(st.group&&st.group.personal&&st.group.id===PK.id)){PK=null;return load()}
   PKS=st.pk||[];PKON=!!st.pk_on;
   if(!getMode())setMode(st.mode);
-  A={u:st.profile.email,name:st.profile.name,role:st.mode,mid:me.id,owner:!!st.owner};if(!PREF||!PREF.dirty)PREF={on:!!st.profile.pref_on,t:st.profile.pref_time||'20:00'};CT=await ctP;
+  A={u:st.profile.email,name:st.profile.name,role:st.mode,mid:me.id,owner:!!st.owner,jreq:st.profile.jreq||[]};if(!PREF||!PREF.dirty)PREF={on:!!st.profile.pref_on,t:st.profile.pref_time||'20:00'};CT=await ctP;
   GROUPS=st.groups||[];GSUM=st.gsum||[];ME=st.me||null;TRASH=st.trash||[];TDB_CAN=!!st.tdb_create;
   if(!PK&&!tabAvail(getTab()))setTab(getTab()==='tilawa'?'tadabbur':'tilawa');
   // مجموعة من النوع الآخر طُلبت صراحة (انضمام/اختيار): انتقل لتبويبها
@@ -660,7 +660,7 @@ async function load(){
   const byId=Object.fromEntries(wirds.map(w=>[w.id,w]));
   (st.completions||[]).forEach(c=>{const w=byId[c.w];if(w)w.done[c.u]=Date.parse(c.t)});
   const keep=G&&G.id===grp.id;if(!keep){autoDirty=false;bonusDirty=false}
-  G={id:grp.id,adminId:grp.admin_id,group:grp.name,code:grp.code,members:st.members||[],wirds,nextRub:grp.next_rub,
+  G={id:grp.id,adminId:grp.admin_id,group:grp.name,code:grp.code,mcode:grp.mcode,memberInvite:grp.member_invite!==false,reqs:st.reqs||[],members:st.members||[],wirds,nextRub:grp.next_rub,
      unit:keep?G.unit:grp.unit,hours:keep?G.hours:grp.hours,khatmas:grp.khatmas,showBoard:grp.show_board,remind:grp.remind_enabled!==false,showPoints:grp.show_points!==false,
      khStart:st.kh_start?Date.parse(st.kh_start):0,khTotal:st.kh_total||0,
      auto:keep&&autoDirty?G.auto:{enabled:!!grp.auto_enabled,time:String(grp.auto_time||'08:00').slice(0,5),days:grp.auto_days||[0,1,2,3,4,5,6],
@@ -850,7 +850,7 @@ function adminView(){
   const pv=makeWird(startRub,G.unit,G.hours,Date.now());
   const ayahs=pv.end-pv.start+1, pages=pv.p2-pv.p1+1;
   const rubOpts=Array.from({length:240},(_,i)=>i+1).map(r=>`<option value="${r}" ${r===startRub?'selected':''}>${rubLabel(r)} — ${ref(rubStart(r))}</option>`).join('');
-  return '<!--gt:wird-->'+khatmaCard()+khMap()+(w?`
+  return reqCard()+'<!--gt:wird-->'+khatmaCard()+khMap()+(w?`
   <div class="card wird">
     <p class="h"><span>الورد الحالي · ${unitName(w.count)}</span><span>${ago(w.at)}</span></p>
     <div class="range">${ref(w.start)} ← ${ref(w.end)}</div>
@@ -1048,7 +1048,7 @@ function pubAsk(go){if((G&&G.personal)||(navigator.webdriver&&!window.__pubAskFo
     <button class="btn btn-ghost" id="pa-no">إلغاء</button></div></div>`;
   $('#pa-no').onclick=()=>{$('#layer').innerHTML=''};
   $('#pa-ok').onclick=()=>{$('#layer').innerHTML='';go()}}
-function bindAdmin(){bindLate();bindKMap();
+function bindAdmin(){bindLate();bindKMap();bindReqs();
   const pv=$('#preview');if(pv)pv.onclick=()=>openReader(cur());
   const co=$('#cw-open');if(co)co.onclick=()=>{cancelOpen=true;render()};
   const cn=$('#cw-no');if(cn)cn.onclick=()=>{cancelOpen=false;render()};
@@ -1118,6 +1118,7 @@ function settingsView(){
       ${navigator.share?'<button class="btn btn-ghost sm" id="share">مشاركة…</button>':''}</div>
     ${regen?confirmRow('تغيير الكود يوقف الرابط والكود الحاليين. الأعضاء الحاليون لن يتأثروا، والأعضاء الجدد يحتاجون الرابط الجديد.','rg-ok','تغيير الكود','rg-no')
       :'<button class="back" id="regen" style="margin-top:10px">تغيير كود الدعوة</button>'}
+    <div class="switch" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><label for="m-inv-on">السماح للأعضاء بالدعوة (بموافقتك)</label><input type="checkbox" id="m-inv-on" ${G.memberInvite?'checked':''}></div>
   </div>
   <div class="card${G.personal?' pk-hide':''}">
     <p class="h"><span>الأعضاء والنقاط</span><span>${AR(G.members.length)} ${G.members.length>2&&G.members.length<11?'أعضاء':'عضو'}</span></p>
@@ -1165,6 +1166,9 @@ function bindSettings(){
   const rmo=$('#rm-ok');if(rmo)rmo.onclick=async()=>{rmo.disabled=true;const who=(G.members.find(m=>m.id===rmId)||{}).name||'العضو';
     const {error}=await sb.rpc('remove_member',{p_group:G.id,p_user:rmId});rmId=null;
     if(error){render();return toast(errMsg(error))}await refresh();toast(`حُذف ${who} من المجموعة`)};
+  const mio=$('#m-inv-on');if(mio)mio.onchange=async e=>{const v=e.target.checked;
+    const {error}=await sb.from('groups').update({member_invite:v}).eq('id',G.id);
+    if(error){e.target.checked=!v;return toast(errMsg(error))}G.memberInvite=v;toast(v?'يمكن للأعضاء الدعوة، وتصلك الطلبات للموافقة':'أُوقفت دعوة الأعضاء')};
   const po=$('#pts-on');if(po)po.onchange=async e=>{const v=e.target.checked;
     const {error}=await sb.from('groups').update({show_points:v}).eq('id',G.id);
     if(error){e.target.checked=!v;toast(errMsg(error));return}
@@ -1238,7 +1242,7 @@ function qadaCard(me){
       <span class="qbtns"><button class="btn btn-ghost sm" data-qada="${x.id}">${readPos(x)?'أكمل':'اقرأه الآن'}</button>${paperBtn(x,'back')}</span></li>`).join('')}</ul>
     ${missed.length>shown.length?`<p class="sub" style="margin:8px 0 0">و${AR(missed.length-shown.length)} أوراد أخرى تظهر بعد إتمام هذه.</p>`:''}</div>`;
 }
-function bindMember(){bindKMap();
+function bindMember(){bindKMap();bindReqs();
   const rd=$('#read');if(rd)rd.onclick=()=>openReader(cur());bindPaper();bindAhead();
   document.querySelectorAll('[data-qada]').forEach(b=>b.onclick=()=>{const w=G.wirds.find(x=>String(x.id)===b.dataset.qada);if(w)openReader(w)});
   bindLeave();
@@ -1349,7 +1353,7 @@ function tdbAdminView(){
   if(!tdbComp){const f=tReady(G.nextTopic)?G.nextTopic:null;tdbComp={f,to:f,h:24}}
   const ready=T.topics.filter(t=>t.c>0), f=tdbComp.f, to=f?Math.min(Math.max(tdbComp.to||f,f),tLastReady(f)):null;
   const pubCount=T.topics.filter(t=>tPublished(t.n)).length;
-  return '<!--gt:wird-->'+(w?`<div class="card wird">
+  return reqCard()+'<!--gt:wird-->'+(w?`<div class="card wird">
     <p class="h"><span>ورد التدبر الحالي</span><span>${ago(w.at)}</span></p>
     <div class="range trange">${esc(tLabel(w.f,w.to))}</div>
     <div class="meta"><span>${nTopics(all)} · ${nCardsT(tCardsIn(w.f,w.to))}</span></div>
@@ -1429,7 +1433,7 @@ function bindTLate(){document.querySelectorAll('[data-trq]').forEach(b=>b.onclic
   m.qr=true;render();toast(`أُرسل التذكير إلى ${m.name}`)})}
 function bindTopicRows(){document.querySelectorAll('[data-topic]').forEach(el=>{const op=()=>openTopic(+el.dataset.topic);el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}});
   const d=$('#tidx');if(d)d.ontoggle=()=>{tIdxOpen=d.open}}
-function bindTdbAdmin(){bindTopicRows();bindKMap();bindSelfRead();bindReviewCard();bindKhDone();bindTLate();
+function bindTdbAdmin(){bindTopicRows();bindKMap();bindReqs();bindSelfRead();bindReviewCard();bindKhDone();bindTLate();
   $('#to-settings').onclick=()=>go('settings');{const tiv=$('#to-invite');if(tiv)tiv.onclick=()=>go('settings','invite')}
   const w=tCur();
   const tm=$('#t-miss');if(tm)tm.onclick=()=>openTopic(+tm.dataset.n);
@@ -1487,7 +1491,7 @@ function tdbMemberView(){
   ${leaving?`<div class="card">${confirmRow(`الخروج من «${esc(G.group)}»؟ لن يصلك وردها بعد ذلك، ويمكنك العودة بكود الختمة.`,'lv-ok','خروج من الختمة','lv-no')}</div>`
     :'<button class="back danger" id="leave" style="align-self:center">الخروج من هذه الختمة</button>'}`;
 }
-function bindTdbMember(){bindTopicRows();bindKMap();bindLeave();
+function bindTdbMember(){bindTopicRows();bindKMap();bindReqs();bindLeave();
   const w=tCur(),rd=$('#t-read');if(rd)rd.onclick=()=>openTopic(tRange(w).find(n=>!tReadBy(w,n,A.mid))||w.f)}
 
 // ---- قارئ البطاقات ----
@@ -2207,10 +2211,13 @@ const lsSet=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.
 function getMode(){return lsGet('khatma-mode')||MODE_MEM}
 function setMode(m){MODE_MEM=m;lsSet('khatma-mode',m)}
 // دعوة من رابط ?join=CODE
-(()=>{try{const c=new URLSearchParams(location.search).get('join');
-  if(c){lsSet('khatma-join',c.trim().toUpperCase());history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+(()=>{try{const q=new URLSearchParams(location.search),c=q.get('join'),by=q.get('by');
+  if(c){lsSet('khatma-join',c.trim().toUpperCase());lsSet('khatma-joinby',by&&/^[0-9a-f]{8}$/.test(by)?by:null);history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
   const c=lsGet('khatma-join');if(c)PJ={code:c,name:''};})();
-function clearPJ(){PJ=null;lsSet('khatma-join',null)}
+function clearPJ(){PJ=null;lsSet('khatma-join',null);lsSet('khatma-joinby',null)}
+const isMC=c=>/^KM/i.test(String(c||'').replace(/[^A-Z0-9]/gi,''));
+// الانضمام برابط عضو: طلب ينتظر موافقة المشرف
+async function joinMC(code){const {data,error}=await sb.rpc('join_by_mcode',{p_code:normCode(code),p_by:lsGet('khatma-joinby')});if(error)throw error;return data}
 // رابط المسابقة ?contest=slug
 (()=>{try{const c=new URLSearchParams(location.search).get('contest');
   if(c){lsSet('khatma-ctx',c.trim().slice(0,30));history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}})();
@@ -2219,6 +2226,7 @@ async function resolvePJ(){if(!PJ||PJ.name||PJ.bad||!navigator.onLine)return;
   const {data,error}=await sb.rpc('check_group_code',{p_code:PJ.code});
   if(error)return;if(data)PJ.name=data;else PJ.bad=true;render()}
 const inviteLink=()=>`${location.origin}/?join=${encodeURIComponent(G.code)}`;
+const mInviteLink=()=>`${location.origin}/?join=${encodeURIComponent(G.mcode)}&by=${A.mid.slice(0,8)}`;
 const inviteMsg=()=>`السلام عليكم 🌿\nانضم معنا لختمة «${G.group}» في تطبيق ختمة:\n${inviteLink()}\n\nأو افتح ${location.origin} واكتب كود المجموعة: ${G.code}`;
 function joinCard(){
   if(!PJ||!A)return '';
@@ -2226,12 +2234,16 @@ function joinCard(){
     <div class="row" style="margin-top:12px"><button class="btn btn-ghost sm" id="pj-no">حسناً</button></div></div>`;
   return `<div class="card invite"><p class="h" style="margin:0 0 4px"><span>دعوة للانضمام</span></p>
     <h2 style="font-size:18px">${PJ.name?`«${esc(PJ.name)}»`:'مجموعة ختمة'}</h2>
-    <p class="sub" style="margin:4px 0 0">ستنضم كعضو، ويصلك وردها وإشعاراتها.</p>
+    <p class="sub" style="margin:4px 0 0">${isMC(PJ.code)?'ستتم الإضافة بعد موافقة المشرف.':'ستنضم كعضو، ويصلك وردها وإشعاراتها.'}</p>
     <div class="row" style="margin-top:12px"><button class="btn btn-main" id="pj-yes" style="flex:1">انضمام</button><button class="btn btn-ghost sm" id="pj-no">ليس الآن</button></div></div>`;
 }
 function bindJoinCard(){
   const no=$('#pj-no');if(no)no.onclick=()=>{clearPJ();render()};
   const yes=$('#pj-yes');if(yes)yes.onclick=async()=>{yes.disabled=true;yes.textContent='لحظة…';
+    if(isMC(PJ.code)){let r;try{r=await joinMC(PJ.code)}catch(e){yes.disabled=false;yes.textContent='انضمام';return toast(errMsg(e))}
+      if(!r){PJ.bad=true;return render()}
+      if(r.pending){const nm=r.name;clearPJ();await refresh();return toast(`تم إرسال طلبك إلى مشرف «${nm}» 🌿`)}
+      clearPJ();setMode('member');setSelGroup(r.gid);await refresh();if(G&&VIEW!=='home')navTo('home');return}
     const {data,error}=await sb.rpc('join_group',{p_code:PJ.code});
     if(error){yes.disabled=false;yes.textContent='انضمام';return toast(errMsg(error))}
     if(!data){PJ.bad=true;return render()}
@@ -2397,7 +2409,7 @@ async function gDone(){let p=null;try{p=JSON.parse(lsGet('khatma-gpend')||'null'
     try{const q=await sb.from('memberships').select('group_id').eq('user_id',A.mid).limit(1);mem=!!(q.data&&q.data.length)}catch(e){}
     if(adm&&A.role!=='admin'){setMode('admin');await refresh()}
     else if(mem&&A.role!=='member'){setMode('member');await refresh()}
-    else if(!adm&&!mem)setGset({role:PJ?'member':((p&&p.role)||'member'),name:A.name||'',code:PJ?PJ.code:'',group:''});}
+    else if(!adm&&!mem&&!lsGet('khatma-apk'))setGset({role:PJ?'member':((p&&p.role)||'member'),name:A.name||'',code:PJ?PJ.code:'',group:''});}
   loading=false;render();scrollTo(0,0);if(A&&!GSET)toast(`أهلاً ${A.name}`)}
 function gsetView(){const g=GSET,adm=g.role==='admin',first=(A.name||'').trim().split(/\s+/)[0];
   return `<div class="card auth"><h2>أهلاً${first?' يا '+esc(first):''} 👋</h2><p class="sub" style="margin:2px 0 14px">بقيت خطوة واحدة لتبدأ</p>
@@ -2420,6 +2432,7 @@ function bindGset(){const keep=()=>{const v=id=>{const e=$(id);return e?e.value.
     try{if(g.name!==A.name){const {error}=await sb.from('profiles').update({name:g.name}).eq('id',A.mid);if(error)throw error;A.name=g.name}
       let gid;
       if(g.role==='admin'){const {data,error}=await sb.rpc('create_group',{p_name:g.group});if(error)throw error;gid=data}
+      else if(isMC(g.code)){const r=await joinMC(g.code);if(!r)return fail('الكود غير صحيح أو أُوقفت الدعوة.');if(PJ)clearPJ();if(r.pending){setGset(null);await refresh();return toast(`تم إرسال طلبك إلى مشرف «${r.name}» 🌿`)}gid=r.gid}
       else{const {data,error}=await sb.rpc('join_group',{p_code:normCode(g.code)});if(error)throw error;if(!data)return fail('الكود غير صحيح. تأكد منه مع المشرف، والأسهل أن تفتح رابط الدعوة الذي أرسله لك.');gid=data;
         if(PJ&&g.code.toUpperCase()===PJ.code)clearPJ()}
       setMode(g.role);setSelGroup(gid);setGset(null);loading=true;render();await refresh();scrollTo(0,0);
@@ -2452,7 +2465,7 @@ function authView(){
       ${pwField('f-pass','كلمة المرور',reg?'new-password':'current-password','')}${reg?pwHint('f-pass'):''}
       ${reg?pwField('f-pass2','تأكيد كلمة المرور','new-password'):''}
       ${reg&&adm?`<div class="field"><label for="f-group">اسم المجموعة</label><input type="text" id="f-group" placeholder="مثلاً: ختمة العائلة"></div>`:''}
-      ${reg&&!adm?`<div class="field"><label for="f-code">كود المجموعة</label><input type="text" id="f-code" dir="ltr" autocapitalize="characters" placeholder="KH-ABCD-1234"><span class="sub">اطلبه من مشرف مجموعتك، أو افتح رابط الدعوة</span></div>`:''}
+      ${reg&&!adm&&!AUI.startsWith('pk-')?`<div class="field"><label for="f-code">كود المجموعة</label><input type="text" id="f-code" dir="ltr" autocapitalize="characters" placeholder="KH-ABCD-1234"><span class="sub">اطلبه من مشرف مجموعتك، أو افتح رابط الدعوة</span></div>`:''}
       <label class="check"><input type="checkbox" id="f-remember" ${remember()?'checked':''}> تذكرني على هذا الجهاز (جهازي الشخصي)</label>
       ${msgs()}
       <button class="btn btn-main" type="submit" id="authbtn" style="width:100%;margin-top:16px">${reg?(adm?'إنشاء المجموعة':'إنشاء الحساب والانضمام'):'متابعة'}</button>
@@ -2564,13 +2577,13 @@ function bindAuth(){
     if(p!==p2)return fail('كلمتا المرور غير متطابقتين.');
     if(AU.role==='admin'&&!keep.group)return fail('اكتب اسم المجموعة.');
     busy=true;const btn=$('#authbtn');btn.disabled=true;btn.textContent='لحظة…';
-    if(AU.role==='member'){
+    if(AU.role==='member'&&!(AUI.startsWith('pk-')&&!keep.code)){
       if(!keep.code){const c=$('#f-code');if(c){c.classList.add('bad');c.focus()}return fail('اكتب كود المجموعة، أو افتح رابط الدعوة الذي أرسله لك المشرف.')}
       const {data,error}=await sb.rpc('check_group_code',{p_code:keep.code});
       if(error)return fail(errMsg(error));if(!data)return fail('الكود غير صحيح. تأكد منه مع المشرف، والأسهل أن تفتح رابط الدعوة الذي أرسله لك.');
     }
     const {data,error}=await sb.auth.signUp({email,password:p,options:{emailRedirectTo:location.origin+location.pathname,
-      data:{name:keep.name,role:AU.role,group_name:keep.group,group_code:keep.code.toUpperCase()}}});
+      data:{name:keep.name,role:AU.role,group_name:keep.group,group_code:keep.code.toUpperCase(),group_by:lsGet('khatma-joinby')||''}}});
     if(error)return fail(errMsg(error));
     if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0)
       return fail(`هذا البريد مسجّل بالفعل. ادخل من تبويب «دخول» بنفس كلمة المرور، وبعدها ${AU.role==='admin'?'أنشئ مجموعتك':'انضم بالكود'}.`);
@@ -2578,7 +2591,7 @@ function bindAuth(){
     if(PJ&&keep.code.toUpperCase()===PJ.code)clearPJ();
     if(!data.session)return toVerify('signup',email);
     AU={role:null,tab:'login',err:'',info:''};loading=true;render();await refresh();scrollTo(0,0);
-    toast(A&&A.role==='admin'&&G?`أُنشئت المجموعة. كود الدعوة: ${G.code}`:'أهلاً بك في المجموعة');
+    toast(A&&A.role==='admin'&&G?`أُنشئت المجموعة. كود الدعوة: ${G.code}`:isMC(keep.code)?'تم إرسال طلبك إلى المشرف 🌿':keep.code?'أهلاً بك في المجموعة':'أهلاً بك');
   };
 }
 
@@ -3079,18 +3092,28 @@ function qrPng(q,name,code){const n=q.getModuleCount(),W=720,pad=60,s=Math.floor
   x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#163f63';x.textAlign='center';x.direction='rtl';
   x.font='600 34px "Readex Pro",system-ui,sans-serif';x.fillText(name,W/2,62);x.font='24px "Readex Pro",system-ui,sans-serif';x.fillStyle='#555';x.fillText('امسح الكود للانضمام',W/2,100);
   x.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(o+c*s,140+r*s,s,s);
-  x.fillStyle='#163f63';x.font='600 28px "Readex Pro",system-ui,sans-serif';x.direction='ltr';x.fillText(code,W/2,H-28);
+  if(code){x.fillStyle='#163f63';x.font='600 28px "Readex Pro",system-ui,sans-serif';x.direction='ltr';x.fillText(code,W/2,H-28)}
   return new Promise(ok=>cv.toBlob(ok,'image/png'))}
-async function qrSheet(){if(!G)return;try{await qrLoad()}catch(e){return toast('تعذّر تحميل الكود. تحقّق من الاتصال بالإنترنت.')}
-  const q=qrMake(inviteLink()),canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]}));
+const mInvBtn=()=>G&&!G.personal&&G.memberInvite&&G.mcode&&G.adminId!==A.mid?'<button class="btn btn-ghost sm" id="m-inv" type="button">▦ دعوة</button>':'';
+function reqCard(){const r=G&&G.adminId===A.mid?G.reqs:[];if(!r||!r.length)return '';
+  return `<div class="card"><p class="h"><span>طلبات الانضمام</span><span class="chip wait">${AR(r.length)}</span></p><ul class="list">${r.map(x=>`<li style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="grow"><b>${esc(x.name)}</b>${x.by?`<span class="sub" style="display:block">دعاه: ${esc(x.by)}</span>`:''}</span>
+    <button class="btn btn-main sm" data-rq="${x.u}" data-ok="1">قبول</button><button class="btn btn-ghost sm" data-rq="${x.u}" data-ok="0">رفض</button></li>`).join('')}</ul></div>`}
+function bindReqs(){document.querySelectorAll('[data-rq]').forEach(b=>b.onclick=async()=>{b.disabled=true;const ok=b.dataset.ok==='1';
+  const {error}=await sb.rpc('join_decide',{p_group:G.id,p_user:b.dataset.rq,p_ok:ok});if(error){b.disabled=false;return toast(errMsg(error))}
+  await refresh();toast(ok?'تم القبول':'تم الرفض')});
+}
+function jreqCard(){const j=A&&A.jreq;if(!j||!j.length)return '';return j.map(n=>`<div class="card"><p class="sub" style="margin:0">⏳ طلبك للانضمام إلى «${esc(n)}» بانتظار موافقة المشرف</p></div>`).join('')}
+async function qrSheet(link){if(!G)return;link=typeof link==='string'?link:inviteLink();const mem=link!==inviteLink();try{await qrLoad()}catch(e){return toast('تعذّر تحميل الكود. تحقّق من الاتصال بالإنترنت.')}
+  const q=qrMake(link),canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]}));
   $('#layer').innerHTML=`<div class="modal"><div class="dlg" style="text-align:center"><div class="big">${esc(G.group)}</div>
     <p class="sub" style="margin:4px 0 12px">امسح الكود للانضمام</p>
     <div style="max-width:280px;margin:0 auto">${qrSvg(q)}</div>
-    <p style="margin:10px 0 0"><b class="code" dir="ltr">${esc(G.code)}</b></p>
+    ${mem?`<a class="btn btn-ghost" href="https://wa.me/?text=${encodeURIComponent(`انضم معنا لختمة «${G.group}» في تطبيق ختمة:\n${link}`)}" target="_blank" rel="noopener" style="width:100%;margin-top:12px">مشاركة الرابط</a><p class="sub" style="margin:8px 0 0">ستتم الإضافة بعد موافقة المشرف</p>`:`<p style="margin:10px 0 0"><b class="code" dir="ltr">${esc(G.code)}</b></p>`}
     <div class="row" style="margin-top:14px"><button class="btn btn-main" id="qr-sv" style="flex:1">${canShare?'مشاركة الصورة':'حفظ الصورة'}</button><button class="btn btn-ghost" id="qr-x">إغلاق</button></div></div></div>`;
   $('#qr-x').onclick=()=>{$('#layer').innerHTML=''};
-  $('#qr-sv').onclick=async()=>{const b=await qrPng(q,G.group,G.code);if(!b)return toast('تعذّر إنشاء الصورة.');const f=new File([b],`khatma-${G.code}.png`,{type:'image/png'});
-    if(canShare){try{await navigator.share({files:[f],title:G.group,text:inviteMsg()})}catch(e){}return}
+  $('#qr-sv').onclick=async()=>{const b=await qrPng(q,G.group,mem?'':G.code);if(!b)return toast('تعذّر إنشاء الصورة.');const f=new File([b],`khatma-${G.code}.png`,{type:'image/png'});
+    if(canShare){try{await navigator.share({files:[f],title:G.group,text:mem?`انضم معنا لختمة «${G.group}» في تطبيق ختمة:\n${link}`:inviteMsg()})}catch(e){}return}
     const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}
 function ctJoinSheet(){if(!CT)return;const ab=!!(CT.entry&&CT.entry.abroad);
   $('#layer').innerHTML=`<div class="modal"><div class="dlg ctj"><div class="big">${esc(CT.name)}</div>
@@ -3448,7 +3471,7 @@ async function shareAyah(b){const a=AYAH;if(!a)return;const prev=TR;TR={t:ayahTo
 function bindAyah(){const mo=$('#ay-more');if(mo)mo.onclick=()=>{AYOPEN=true;render();const c=$('.dayah');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})};const x=$('#ay-x');if(x)x.onclick=()=>{lsSet('khatma-ayah-x',String(AYAH.day));render();toast('أُخفيت آية اليوم. تظهر آية جديدة غداً بإذن الله.')};
   const o=$('#ay-open');if(o)o.onclick=openAyahCard;const sh=$('#ay-share');if(sh)sh.onclick=()=>shareAyah(sh)}
 function hubView(){const ks=['tilawa','tadabbur'].filter(k=>tabAvail(k)),nu=isNewUser();
-  return `<div><h2>السلام عليكم يا ${esc(A.name)}</h2></div>${joinCard()}${pushBanner()}${instHubCard()}${ctCard()}${nu&&!PJ?onbCard():todayCard()+adminAlerts()+ks.map(hubCard).join('')+ayahCard()}${kahfCard()}${nu?'':pkCard()}${ownerRow()}`}
+  return `<div><h2>السلام عليكم يا ${esc(A.name)}</h2></div>${joinCard()}${jreqCard()}${pushBanner()}${instHubCard()}${ctCard()}${nu&&!PJ?onbCard():todayCard()+adminAlerts()+ks.map(hubCard).join('')+ayahCard()}${kahfCard()}${nu?'':pkCard()}${ownerRow()}`}
 async function openGroupId(id,kind,then){setTab(kind);setSelGroup(id);comp={mode:'continue',pick:null};cancelOpen=false;tdbComp=null;tCancel=false;gAdd=false;
   if(!(G&&G.id===id)){loading=true;navTo('home');await refresh()}else navTo('home');scrollTo(0,0);if(then&&G&&G.id===id)then()}
 function bindHub(){{const k=lsGet('khatma-apk');if(k&&A&&PKON&&!lsGet('khatma-ctx')){lsSet('khatma-apk',null);setTimeout(()=>openPK(k),300)}}bindJoinCard();bindCtCard();bindPushBanner();bindInstHub();bindKahf();bindOwnerRow();bindAyah();loadAyah();if(!isNewUser())maybeTour();
@@ -3516,8 +3539,8 @@ function prevAdminCard(){const ws=G.wirds.filter(x=>x!==cur()).slice(-10).revers
   return `<div class="card"><p class="h"><span>الأوراد السابقة</span></p><ul class="list">${ws.map(x=>{const d=G.members.filter(m=>x.done[m.id]).length;return `<li>
     <span class="grow"><span class="name">${ref(x.start)} ← ${ref(x.end)}</span><br><span class="sub">${ago(x.at)}</span></span>
     <span class="chip ${n&&d>=n?'ok':'wait'}">${n?`أتمّه ${AR(d)} من ${AR(n)}`:'—'}</span></li>`}).join('')}</ul></div>`}
-const gHead=()=>`<div class="gbar ghead"><button class="back" id="gback" type="button">› ${kindName(G.kind)}</button><span class="ghr"><span class="sub">${G.kind==='tadabbur'?'الختمة':'المجموعة'}: <b style="color:var(--ink)">${esc(G.group)}</b></span>${A.role==='admin'?'<button class="btn btn-ghost sm" id="g-set" type="button">⚙ الإعدادات</button>':''}</span></div>`;
-function bindGHead(){const b=$('#gback');if(b)b.onclick=()=>navTo('glist');const st=$('#g-set');if(st)st.onclick=()=>go('settings')}
+const gHead=()=>`<div class="gbar ghead"><button class="back" id="gback" type="button">› ${kindName(G.kind)}</button><span class="ghr"><span class="sub">${G.kind==='tadabbur'?'الختمة':'المجموعة'}: <b style="color:var(--ink)">${esc(G.group)}</b></span>${A.role==='admin'?'<button class="btn btn-ghost sm" id="g-set" type="button">⚙ الإعدادات</button>':mInvBtn()}</span></div>`;
+function bindGHead(){const b=$('#gback');if(b)b.onclick=()=>navTo('glist');const st=$('#g-set');if(st)st.onclick=()=>go('settings');const mi=$('#m-inv');if(mi)mi.onclick=()=>qrSheet(mInviteLink())}
 function accountView(){
   return screenHead('حسابي')+statsCard()+modeCard()+`<div class="card"><p class="h"><span>التذكير</span></p>${prefRow().replace('margin-top:12px','margin-top:0')}</div>`+appCard()+trashCard()+shareCard()+`<div class="card">${feedbackRow()}</div>${delAccCard()}
     <div class="acclinks"><a class="back" href="/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>

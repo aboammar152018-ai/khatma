@@ -596,7 +596,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-26f'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-26g'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -675,7 +675,7 @@ async function load(){
   applyQueue();
 }
 async function refresh(){
-  try{await flushQueue();await load();if(BOOTG&&A){BOOTG=false;if(VIEW==='hub'&&G&&!PK&&!R&&!TR){loading=false;navTo('home')}}netErr='';OFF=null;lastLoadAt=Date.now();saveCache();if(A)markTrusted(A.u);resolvePJ();setTimeout(prefetchWird,2500);syncTz();if(fromPush)setTimeout(pushJump,0)}
+  try{await flushQueue();await load();if(BOOTG&&A){BOOTG=false;if(VIEW==='hub'&&G&&!PK&&!R&&!TR){loading=false;navTo('home')}}netErr='';OFF=null;lastLoadAt=Date.now();saveCache();if(A)markTrusted(A.u);resolvePJ();setTimeout(prefetchWird,2500);syncDev();syncTz();if(fromPush)setTimeout(pushJump,0)}
   catch(e){console.error(e);if(navigator.onLine&&!isNetErr(e))reportError('refresh: '+(e&&e.message||e));if(restoreCache())netErr='';else netErr='تعذّر تحميل البيانات. تأكد من الإنترنت ثم حدّث الصفحة.'}
   loading=false;render();
 }
@@ -2724,6 +2724,26 @@ let OWNUS=null,OWN=null,ownBusy=false,ownErr='',ownRep=null,ownRepText='',ownOld
 const ownerRow=()=>A&&A.owner?`<div class="card ownrow"><div class="row"><span class="grow"><b>🛠 لوحة المالك</b><br><span class="sub">الأرقام، الحسابات المعلقة، الرسائل والأخطاء${(Date.now()-bkLast())>=8*864e5?' · <b style="color:var(--gold)">حان وقت النسخة الاحتياطية</b>':''}</span></span><button class="btn btn-ghost sm" id="to-owner">فتح</button></div></div>`:'';
 function bindOwnerRow(){const b=$('#to-owner');if(b)b.onclick=()=>{go('owner');loadOwner()};const r=$('#to-review');if(r)r.onclick=()=>{rvAll=false;go('review')}}
 let OWNBK=null;
+// نوع الجهاز (لقائمة مختبري أندرويد)
+function devKind(){const u=navigator.userAgent||'';return TWA||/android/i.test(u)?'android':/iphone|ipad|ipod/i.test(u)||(/macintosh/i.test(u)&&navigator.maxTouchPoints>1)?'ios':'desktop'}
+function syncDev(){try{if(!A)return;const k=devKind(),t=new Date().toDateString();if(lsGet('khatma-dev')===k+t)return;
+  sb.rpc('set_dev',{p_dev:k}).then(({error})=>{if(!error)lsSet('khatma-dev',k+t)})}catch(e){}}
+// مختبرو أندرويد (للمالك)
+let TST=null,tstBusy=false,tstAll=false;
+const TSEL=new Set((()=>{try{return JSON.parse(lsGet('khatma-tst')||'[]')}catch(e){return []}})());
+function tstSave(){lsSet('khatma-tst',JSON.stringify([...TSEL]))}
+async function tstLoad(){if(tstBusy)return;tstBusy=true;try{const {data,error}=await sb.rpc('owner_testers');if(error)throw error;TST=data||[]}catch(e){toast(errMsg(e))}tstBusy=false;if(VIEW==='owner')render()}
+const TDEV={android:'📱 أندرويد',chrome:'كروم',ios:'آيفون',desktop:'كمبيوتر'};
+function tstCard(){if(!TST)return `<div class="card"><p class="h"><span>مختبرو أندرويد</span></p><button class="btn btn-ghost sm" id="tst-load">${tstBusy?'جارٍ التحميل…':'عرض القائمة'}</button></div>`;
+  const list=tstAll?TST:TST.filter(u=>u.dev!=='ios'&&u.dev!=='desktop'),n=TST.filter(u=>TSEL.has(u.id)).length;
+  return `<div class="card"><p class="h"><span>مختبرو أندرويد</span><span class="chip ${n>=12?'ok':'wait'}">${AR(n)} / ١٢</span></p>
+    <div class="row" style="gap:8px;margin-bottom:8px"><button class="btn btn-main sm" id="tst-copy" ${n?'':'disabled'} style="flex:1">نسخ الإيميلات (${AR(n)})</button><button class="back sm" id="tst-all">${tstAll?'إخفاء الآيفون والكمبيوتر':'إظهار الكل'}</button></div>
+    <ul class="list">${list.map(u=>`<li><label class="check" style="margin:0;align-items:flex-start;width:100%"><input type="checkbox" data-tst="${u.id}" ${TSEL.has(u.id)?'checked':''}><span class="grow"><span class="name">${esc(u.name||'بدون اسم')}</span> ${TDEV[u.dev]?`<span class="chip">${TDEV[u.dev]}</span>`:''}<br><span class="sub" dir="ltr" style="unicode-bidi:plaintext">${esc(u.email)}</span></span></label></li>`).join('')}</ul></div>`}
+function bindTst(){const l=$('#tst-load');if(l)l.onclick=()=>{tstLoad();render()};
+  const a=$('#tst-all');if(a)a.onclick=()=>{tstAll=!tstAll;render()};
+  document.querySelectorAll('[data-tst]').forEach(c=>c.onchange=()=>{c.checked?TSEL.add(c.dataset.tst):TSEL.delete(c.dataset.tst);tstSave();render()});
+  const c=$('#tst-copy');if(c)c.onclick=async()=>{const t=TST.filter(u=>TSEL.has(u.id)).map(u=>u.email).join(', ');
+    try{await navigator.clipboard.writeText(t);toast('نُسخت الإيميلات')}catch(e){prompt('انسخ الإيميلات:',t)}}}
 const bkLast=()=>Math.max(+lsGet('khatma-backup-at')||0,+lsGet('khatma-autobk')||0);
 async function loadOwner(){if(ownBusy)return;ownBusy=true;ownErr='';if(VIEW==='owner'&&!OWN)render();
   const pu=sb.rpc('owner_usage').then(u=>{OWNUS=u.error?null:u.data}).catch(()=>{OWNUS=null});
@@ -2758,6 +2778,7 @@ function ownerView(){const o=OWN;
     <p class="sub" style="margin:8px 0 0">⚠️ الملف فيه أسماء وإيميلات المشتركين، فاحفظه في مكان خاص.</p></div>`}
   h+=`<div class="card"><p class="h"><span>حسابات معلقة</span><span class="chip ${o.pending.length?'wait':'ok'}">${AR(o.pending.length)}</span></p>
     ${o.pending.length?`<p class="sub" style="margin:0 0 6px">سجّلوا ولم يكتبوا رمز التفعيل. «تفعيل» يتيح لهم الدخول بالإيميل وكلمة المرور.</p><ul class="list">${o.pending.map(u=>`<li><span class="grow"><span class="name">${esc(u.name||'بدون اسم')}</span><br><span class="sub" dir="ltr" style="unicode-bidi:plaintext">${esc(u.email)}</span><br><span class="sub">${dt(u.t)}${u.groups?' · '+esc(u.groups):' · بدون مجموعة'}</span></span><button class="btn btn-ghost sm" data-confirm="${u.id}">تفعيل</button></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">لا توجد حسابات معلقة 🌿</p>'}</div>`;
+  h+=tstCard();
   h+=ownerTdb(o);
   h+=`<div class="card"><p class="h"><span>رسائل الأعضاء</span><span class="chip">${AR(o.feedback.length)}</span></p>
     ${o.feedback.length?`<ul class="list olist">${o.feedback.map(fbItem).join('')}</ul>`:'<p class="sub" style="margin:0">لا توجد رسائل بعد.</p>'}</div>`;
@@ -2785,7 +2806,7 @@ function ownerTdb(o){const t=o.tdb||{},rp=o.reports||[];if(!o.tdb)return '';
     <div class="ostats">${[['الأعضاء',t.members],['أوراد هذا الأسبوع',t.wirds7],['قراءات هذا الأسبوع',t.reads7],['قرّاء هذا الأسبوع',t.readers7],['الموضوعات الجاهزة',t.topics],['البطاقات',t.cards]].map(([l,v])=>`<div><b class="num">${AR(v||0)}</b><span class="sub">${l}</span></div>`).join('')}</div></div>
   <div class="card"><p class="h"><span>بلاغات البطاقات</span><span class="chip ${rp.some(f=>!f.reply)?'wait':'ok'}">${AR(rp.length)}</span></p>
     ${rp.length?`<ul class="list olist">${rp.map(fbItem).join('')}</ul>`:'<p class="sub" style="margin:0">لا توجد بلاغات. البلاغ يصل هنا حين يضغط عضو «بلّغ عن خطأ في هذه البطاقة».</p>'}</div>`}
-function bindOwner(){$('#sback').onclick=back;const bk=$('#own-bk');if(bk)bk.onclick=()=>ownerBackup(bk);const r=$('#own-re');if(r)r.onclick=()=>{loadOwner()};
+function bindOwner(){$('#sback').onclick=back;bindTst();const bk=$('#own-bk');if(bk)bk.onclick=()=>ownerBackup(bk);const r=$('#own-re');if(r)r.onclick=()=>{loadOwner()};
   if(!OWN&&!ownBusy&&!ownErr)loadOwner();
   const oe=$('#own-olderr');if(oe)oe.onclick=()=>{ownOldErr=!ownOldErr;render()};
   document.querySelectorAll('[data-orp]').forEach(b=>b.onclick=()=>{ownRep=+b.dataset.orp;ownRepText='';render();const x=$('#orp-text');if(x)x.focus()});

@@ -596,7 +596,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-26d'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-26e'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2222,7 +2222,7 @@ const isMC=c=>/^KM/i.test(String(c||'').replace(/[^A-Z0-9]/gi,''));
 async function joinMC(code){const {data,error}=await sb.rpc('join_by_mcode',{p_code:normCode(code),p_by:lsGet('khatma-joinby')});if(error)throw error;return data}
 // المسابقة صفحة منفصلة: تظهر فقط من رابطها ?contest=slug (huda.html)، ولا تظهر داخل التطبيق
 // داخل تطبيق أندرويد (TWA) لا وجود للمسابقة: رابطها يفتح الرئيسية عادي
-const TWA=(()=>{try{if(document.referrer.startsWith('android-app://'))sessionStorage.setItem('khatma-twa','1');return sessionStorage.getItem('khatma-twa')==='1'}catch(e){return false}})();
+const TWA=(()=>{try{if(document.referrer.startsWith('android-app://com.albedewy.khatma'))sessionStorage.setItem('khatma-twa2','1');return sessionStorage.getItem('khatma-twa2')==='1'}catch(e){return false}})();
 const CTM=(()=>{try{const q=new URLSearchParams(location.search),c=q.get('contest');
   if(c&&!TWA){lsSet('khatma-ctx',c.trim().slice(0,30));return true}
   if(c){q.delete('contest');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}

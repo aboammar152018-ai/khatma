@@ -596,7 +596,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-26c'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-26d'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1719,10 +1719,11 @@ function notesView(){const un=unreadCount();
   return screenHead('التنبيهات')+`<div class="card">
     <div class="row" style="justify-content:space-between"><span class="sub">${un?`${AR(un)} ${un>2&&un<11?'تنبيهات':'تنبيه'} غير مقروء`:'كل التنبيهات مقروءة'}</span>
       <button class="btn btn-ghost sm" id="readall" ${un?'':'disabled'}>✓ تحديد الكل كمقروء</button></div>
-    <div style="margin-top:8px">${NOTES.length?NOTES.map((n,i)=>{const g=noteGroup(n);return `<div class="note ${n.read?'read':'unread'}${g?' go':''}" ${g?`data-ng="${i}" role="button" tabindex="0"`:''}><span class="dot"></span><div>${esc(n.text)}<time>${ago(n.t)}${g?` · <span class="ngo">فتح ${gkind(g)==='tadabbur'?'ختمة التدبر':'الورد'} ›</span>`:''}</time></div></div>`}).join(''):'<p class="empty">لا توجد تنبيهات.</p>'}</div>
+    <div style="margin-top:8px">${NOTES.length?NOTES.map((n,i)=>{const c=ctNote(n),g=c?null:noteGroup(n);return `<div class="note ${n.read?'read':'unread'}${g||c?' go':''}" ${c?`data-nc="1" role="button" tabindex="0"`:g?`data-ng="${i}" role="button" tabindex="0"`:''}><span class="dot"></span><div>${esc(n.text)}<time>${ago(n.t)}${c?' · <span class="ngo">فتح صفحة المسابقة ›</span>':g?` · <span class="ngo">فتح ${gkind(g)==='tadabbur'?'ختمة التدبر':'الورد'} ›</span>`:''}</time></div></div>`}).join(''):'<p class="empty">لا توجد تنبيهات.</p>'}</div>
   </div>`}
 function bindNotes(){
   $('#sback').onclick=back;
+  document.querySelectorAll('[data-nc]').forEach(el=>{const op=()=>{location.href=CT_URL};el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}});
   document.querySelectorAll('[data-ng]').forEach(el=>{const op=()=>goGroup(noteGroup(NOTES[+el.dataset.ng]));el.onclick=op;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}});
   const ra=$('#readall');if(ra)ra.onclick=async()=>{ra.disabled=true;
     const {error}=await sb.from('notifications').update({read:true}).eq('user_id',A.mid).eq('read',false);
@@ -2128,7 +2129,7 @@ async function goGroup(g){if(!g)return;const k=gkind(g);
 let fromPush=/[?&]push=1/.test(location.search);
 function pushJump(){if(!fromPush||!A)return;fromPush=false;try{const u=new URL(location.href);u.searchParams.delete('push');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}
   const n=NOTES.find(x=>!x.read&&Date.now()-new Date(x.t).getTime()<3*864e5);
-  if(n&&CT&&!CTM&&!TWA&&String(n.text).startsWith('«'+CT.name+'»')){location.href=CT_URL;return}const g=n&&noteGroup(n);if(g&&!(G&&G.id===g.id&&getTab()===gkind(g)))goGroup(g)}
+  if(n&&!CTM&&ctNote(n)){location.href=CT_URL;return}const g=n&&noteGroup(n);if(g&&!(G&&G.id===g.id&&getTab()===gkind(g)))goGroup(g)}
 function getSelGroup(){const k=gKey();try{return localStorage.getItem(k)||(selGroupMem||{})[k]||null}catch(e){return (selGroupMem||{})[k]||null}}
 function setSelGroup(id){const k=gKey();selGroupMem=selGroupMem||{};selGroupMem[k]=id;try{if(id)localStorage.setItem(k,id);else localStorage.removeItem(k)}catch(e){}}
 function groupBar(){
@@ -2224,8 +2225,11 @@ async function joinMC(code){const {data,error}=await sb.rpc('join_by_mcode',{p_c
 const TWA=(()=>{try{if(document.referrer.startsWith('android-app://'))sessionStorage.setItem('khatma-twa','1');return sessionStorage.getItem('khatma-twa')==='1'}catch(e){return false}})();
 const CTM=(()=>{try{const q=new URLSearchParams(location.search),c=q.get('contest');
   if(c&&!TWA){lsSet('khatma-ctx',c.trim().slice(0,30));return true}
-  if(c){q.delete('contest');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}lsSet('khatma-ctx',null);return false})();
+  if(c){q.delete('contest');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}
+  // الرجوع من الدخول بحساب Google إلى صفحة المسابقة
+  const go=sessionStorage.getItem('khatma-ctm-go');if(go){sessionStorage.removeItem('khatma-ctm-go');if(!TWA){location.replace(location.origin+'/?contest='+encodeURIComponent(go)+location.hash);return false}}}catch(e){}lsSet('khatma-ctx',null);return false})();
 const CT_URL=location.origin+'/huda.html';
+const ctNote=n=>!!(CT&&!TWA&&String(n&&n.text||'').startsWith('«'+CT.name+'»'));
 const ctxCard=()=>CTM&&lsGet('khatma-ctx')?`<div class="card invite"><p class="h" style="margin:0 0 4px"><span>🏆 دعوة لمسابقة التدبر</span></p><p class="sub" style="margin:0">سجّل دخولك أو أنشئ حساباً جديداً، وبعدها تُفتح لك شاشة الاشتراك في المسابقة مباشرة.</p></div>`:'';
 async function resolvePJ(){if(!PJ||PJ.name||PJ.bad||!navigator.onLine)return;
   const {data,error}=await sb.rpc('check_group_code',{p_code:PJ.code});
@@ -2388,7 +2392,7 @@ function gPend(){lsSet('khatma-gpend',JSON.stringify({role:AU.role||'member',t:D
 function bindG(){const c=$('#gcustom');if(!c)return;
   c.onclick=async()=>{if(inApp){AU.gnote=true;AU.err='';render();return}
     gRemember();gPend();c.disabled=true;
-    const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}});
+    const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:(()=>{if(CTM)try{sessionStorage.setItem('khatma-ctm-go',lsGet('khatma-ctx')||'huda1')}catch(e){}return location.origin+'/'})()}});
     if(error){c.disabled=false;lsSet('khatma-gpend',null);AU.err=errMsg(error);render()}};
   if(inApp||gUseRedirect()||!navigator.onLine)return;
   loadGis().then(gInit).then(()=>{const box=$('#gbtn');if(!box||!box.isConnected)return;
@@ -2414,7 +2418,7 @@ async function gDone(){let p=null;try{p=JSON.parse(lsGet('khatma-gpend')||'null'
     try{const q=await sb.from('memberships').select('group_id').eq('user_id',A.mid).limit(1);mem=!!(q.data&&q.data.length)}catch(e){}
     if(adm&&A.role!=='admin'){setMode('admin');await refresh()}
     else if(mem&&A.role!=='member'){setMode('member');await refresh()}
-    else if(!adm&&!mem&&!lsGet('khatma-apk'))setGset({role:PJ?'member':((p&&p.role)||'member'),name:A.name||'',code:PJ?PJ.code:'',group:''});}
+    else if(!adm&&!mem&&!lsGet('khatma-apk')&&!CTM)setGset({role:PJ?'member':((p&&p.role)||'member'),name:A.name||'',code:PJ?PJ.code:'',group:''});}
   loading=false;render();scrollTo(0,0);if(A&&!GSET)toast(`أهلاً ${A.name}`)}
 function gsetView(){const g=GSET,adm=g.role==='admin',first=(A.name||'').trim().split(/\s+/)[0];
   return `<div class="card auth"><h2>أهلاً${first?' يا '+esc(first):''} 👋</h2><p class="sub" style="margin:2px 0 14px">بقيت خطوة واحدة لتبدأ</p>
@@ -2448,6 +2452,7 @@ function authView(){
     <form id="recform" novalidate>${pwField('f-np','كلمة المرور الجديدة','new-password','')}${pwHint('f-np')}${pwField('f-np2','تأكيد كلمة المرور','new-password')}
     ${msgs()}<button class="btn btn-main" type="submit" style="width:100%;margin-top:16px">حفظ كلمة المرور</button></form></div>`;
   if(AU.stage==='verify')return verifyView();
+  if(CTM&&!AU.role){AU.role='member';AUI='ct'}
   if(!AU.role) return `${ctxCard()}${lsGet('khatma-beta')?'':`<div class="betab"><span><b>نسخة تجريبية: تطبيق ويب</b><br>نعمل على إطلاقه على Google Play وApp Store</span><button type="button" id="beta-x" aria-label="إخفاء">✕</button></div>`}
   <div class="hero"><div class="logo">ختمة</div><p class="sub">اختم القرآن الكريم وحدك أو مع من تحب.</p></div>
   ${!AUS?`<button class="rolecard" data-st="pk"><span class="ri">📖</span><span class="grow"><b>ختمتي</b></span><span class="go">‹</span></button>
@@ -2455,25 +2460,25 @@ function authView(){
   ${shareCard()}${preInstallCard()}`;
   const adm=AU.role==='admin', reg=AU.tab==='register';
   return `
-  <button class="back" id="back">› رجوع</button>
+  ${CTM?'':'<button class="back" id="back">› رجوع</button>'}
   ${ctxCard()}${PJ&&!adm?`<div class="card invite"><p class="h" style="margin:0 0 4px"><span>دعوة للانضمام</span></p><h2 style="font-size:18px">${PJ.name?`«${esc(PJ.name)}»`:'مجموعة ختمة'}</h2>
     <p class="sub" style="margin:4px 0 0">${reg?'أنشئ حسابك وستنضم للمجموعة مباشرة.':'ادخل بحسابك، وبعدها تنضم للمجموعة بضغطة.'}</p></div>`:''}
   <div class="card auth">
-    <h2>${{'pk-tilawa':'ختمتي · تلاوة','pk-tadabbur':'ختمتي · تدبر',join:'الانضمام لمجموعة',make:'إنشاء مجموعة'}[AUI]||(adm?'المشرف':'العضو')}</h2>
+    <h2>${{'pk-tilawa':'ختمتي · تلاوة','pk-tadabbur':'ختمتي · تدبر',join:'الانضمام لمجموعة',make:'إنشاء مجموعة',ct:'مسابقة التدبر'}[AUI]||(adm?'المشرف':'العضو')}</h2>
     ${gBlock()}
     <div class="seg tabs" role="group"><button data-tab="login" aria-pressed="${!reg}">دخول</button><button data-tab="register" aria-pressed="${reg}">حساب جديد</button></div>
     ${reg?(adm?`<div class="rinfo">ℹ️ <b>حساب المشرف:</b> تنشئ مجموعة لعائلتك أو أصحابك، وتنشر الورد، وترسل رابط الدعوة للأعضاء، وتتابع قراءتهم. ويمكنك أن تقرأ معهم أيضاً.</div>`
-      :(PJ?'':`<div class="rinfo">ℹ️ للانضمام كعضو تحتاج <b>رابط الدعوة أو كود المجموعة</b> من مشرف مجموعتك. ليس معك كود؟ اطلبه من المشرف، أو أنشئ مجموعتك بنفسك.<br><button class="lk" type="button" id="to-adm">التسجيل كمشرف بدلاً من ذلك ‹</button></div>`)):''}
+      :(PJ||AUI==='ct'?'':`<div class="rinfo">ℹ️ للانضمام كعضو تحتاج <b>رابط الدعوة أو كود المجموعة</b> من مشرف مجموعتك. ليس معك كود؟ اطلبه من المشرف، أو أنشئ مجموعتك بنفسك.<br><button class="lk" type="button" id="to-adm">التسجيل كمشرف بدلاً من ذلك ‹</button></div>`)):''}
     <form id="authform" novalidate>
       ${reg?`<div class="field"><label for="f-name">الاسم</label><input type="text" id="f-name" autocomplete="name" placeholder="الاسم الذي سيظهر للمجموعة"></div>`:''}
       <div class="field"><label for="f-user">البريد الإلكتروني</label><input type="email" id="f-user" autocomplete="email" inputmode="email" dir="ltr" autocapitalize="none" placeholder="name@example.com"></div>
       ${pwField('f-pass','كلمة المرور',reg?'new-password':'current-password','')}${reg?pwHint('f-pass'):''}
       ${reg?pwField('f-pass2','تأكيد كلمة المرور','new-password'):''}
       ${reg&&adm?`<div class="field"><label for="f-group">اسم المجموعة</label><input type="text" id="f-group" placeholder="مثلاً: ختمة العائلة"></div>`:''}
-      ${reg&&!adm&&!AUI.startsWith('pk-')?`<div class="field"><label for="f-code">كود المجموعة</label><input type="text" id="f-code" dir="ltr" autocapitalize="characters" placeholder="KH-ABCD-1234"><span class="sub">اطلبه من مشرف مجموعتك، أو افتح رابط الدعوة</span></div>`:''}
+      ${reg&&!adm&&!AUI.startsWith('pk-')&&AUI!=='ct'?`<div class="field"><label for="f-code">كود المجموعة</label><input type="text" id="f-code" dir="ltr" autocapitalize="characters" placeholder="KH-ABCD-1234"><span class="sub">اطلبه من مشرف مجموعتك، أو افتح رابط الدعوة</span></div>`:''}
       <label class="check"><input type="checkbox" id="f-remember" ${remember()?'checked':''}> تذكرني على هذا الجهاز (جهازي الشخصي)</label>
       ${msgs()}
-      <button class="btn btn-main" type="submit" id="authbtn" style="width:100%;margin-top:16px">${reg?(adm?'إنشاء المجموعة':'إنشاء الحساب والانضمام'):'متابعة'}</button>
+      <button class="btn btn-main" type="submit" id="authbtn" style="width:100%;margin-top:16px">${reg?(adm?'إنشاء المجموعة':AUI==='ct'?'إنشاء الحساب':'إنشاء الحساب والانضمام'):'متابعة'}</button>
       ${reg?'':'<p class="sub" style="margin:10px 0 0">أول دخول من هذا الجهاز يحتاج رمزاً يصلك على بريدك، وبعدها يكفي البريد وكلمة المرور.</p><button class="back" type="button" id="forgot" style="margin-top:12px">نسيت كلمة المرور؟</button>'}
     </form>
   </div>`;
@@ -2582,7 +2587,7 @@ function bindAuth(){
     if(p!==p2)return fail('كلمتا المرور غير متطابقتين.');
     if(AU.role==='admin'&&!keep.group)return fail('اكتب اسم المجموعة.');
     busy=true;const btn=$('#authbtn');btn.disabled=true;btn.textContent='لحظة…';
-    if(AU.role==='member'&&!(AUI.startsWith('pk-')&&!keep.code)){
+    if(AU.role==='member'&&!((AUI.startsWith('pk-')||AUI==='ct')&&!keep.code)){
       if(!keep.code){const c=$('#f-code');if(c){c.classList.add('bad');c.focus()}return fail('اكتب كود المجموعة، أو افتح رابط الدعوة الذي أرسله لك المشرف.')}
       const {data,error}=await sb.rpc('check_group_code',{p_code:keep.code});
       if(error)return fail(errMsg(error));if(!data)return fail('الكود غير صحيح. تأكد منه مع المشرف، والأسهل أن تفتح رابط الدعوة الذي أرسله لك.');

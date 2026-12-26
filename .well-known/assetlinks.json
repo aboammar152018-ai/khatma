@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.albedewy.khatma",
+      "sha256_cert_fingerprints": [
+        "21:7C:E5:A5:E1:3D:1E:DA:9D:D8:1E:CC:58:73:C8:49:46:49:70:9F:71:0E:AD:9B:81:EC:74:F1:92:22:3B:30",
+        "A7:C4:D3:88:8D:FD:9B:19:69:49:C4:AF:B4:23:3E:59:02:D8:41:92:76:1E:B6:76:78:1F:56:8C:1E:A9:D1:54"
+      ]
+    }
+  }
+]

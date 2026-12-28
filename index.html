@@ -596,7 +596,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-26g'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-28a'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3134,9 +3134,9 @@ const mInvBtn=()=>G&&!G.personal&&G.memberInvite&&G.mcode&&G.adminId!==A.mid?'<b
 function reqCard(){const r=G&&G.adminId===A.mid?G.reqs:[];if(!r||!r.length)return '';
   return `<div class="card"><p class="h"><span>طلبات الانضمام</span><span class="chip wait">${AR(r.length)}</span></p><ul class="list">${r.map(x=>`<li style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
     <span class="grow"><b>${esc(x.name)}</b>${x.by?`<span class="sub" style="display:block">دعاه: ${esc(x.by)}</span>`:''}</span>
-    <button class="btn btn-main sm" data-rq="${x.u}" data-ok="1">قبول</button><button class="btn btn-ghost sm" data-rq="${x.u}" data-ok="0">رفض</button></li>`).join('')}</ul></div>`}
-function bindReqs(){document.querySelectorAll('[data-rq]').forEach(b=>b.onclick=async()=>{b.disabled=true;const ok=b.dataset.ok==='1';
-  const {error}=await sb.rpc('join_decide',{p_group:G.id,p_user:b.dataset.rq,p_ok:ok});if(error){b.disabled=false;return toast(errMsg(error))}
+    <button class="btn btn-main sm" data-jr="${x.u}" data-ok="1">قبول</button><button class="btn btn-ghost sm" data-jr="${x.u}" data-ok="0">رفض</button></li>`).join('')}</ul></div>`}
+function bindReqs(){document.querySelectorAll('[data-jr]').forEach(b=>b.onclick=async()=>{b.disabled=true;const ok=b.dataset.ok==='1';
+  const {error}=await sb.rpc('join_decide',{p_group:G.id,p_user:b.dataset.jr,p_ok:ok});if(error){b.disabled=false;return toast(errMsg(error))}
   await refresh();toast(ok?'تم القبول':'تم الرفض')});
 }
 function jreqCard(){const j=A&&A.jreq;if(!j||!j.length)return '';return j.map(n=>`<div class="card"><p class="sub" style="margin:0">⏳ طلبك للانضمام إلى «${esc(n)}» بانتظار موافقة المشرف</p></div>`).join('')}

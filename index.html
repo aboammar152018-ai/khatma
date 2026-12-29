@@ -596,7 +596,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-29b'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-29c'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2298,12 +2298,15 @@ async function loadStats(){if(stBusy||!navigator.onLine)return;stBusy=true;
   try{const {data,error}=await sb.rpc('my_khatmas');if(!error&&Array.isArray(data)){const ch=JSON.stringify(data)!==JSON.stringify(MYKH);MYKH=data;if(ch&&VIEW==='account')render()}}catch(e){}stBusy=false}
 // ختماتي المكتملة: من الخادم، وصورة الإتمام لكل ختمة في أي وقت
 let MYKH=null;
-function khListCard(){if(!MYKH||!MYKH.length)return '';
+let KHOPEN=false;
+function khStatRow(row,st){const L=MYKH||[];if(!L.length)return row('📖','الختمات المكتملة',AR(st.khatmas));
   const dd=t=>{try{return new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
-  return `<div class="card"><p class="h"><span>ختماتي المكتملة</span><span class="chip ok">${AR(MYKH.length)}</span></p><ul class="list">${MYKH.map((k,i)=>`<li style="display:flex;align-items:center;gap:8px">
-    <span class="grow"><b>${esc(k.personal?'ختمتي':(k.name||'ختمة'))}</b><span class="sub" style="display:block">${k.kind==='tadabbur'?'ختمة التدبر':'ختمة التلاوة'} رقم ${AR(k.num)} · ${dd(k.t)}</span></span>
-    <button class="btn btn-ghost sm" data-kd="${i}" type="button">📤 صورة الإتمام</button></li>`).join('')}</ul></div>`}
-function bindKhList(){document.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>{const k=MYKH&&MYKH[+b.dataset.kd];if(!k)return;
+  return `<li class="strow" id="kh-row" role="button" tabindex="0" aria-expanded="${KHOPEN}" style="cursor:pointer"><span aria-hidden="true">📖</span><span class="grow">الختمات المكتملة <span class="sub">${KHOPEN?'▴':'▾'}</span></span><b class="num">${AR(L.length)}</b></li>
+    ${KHOPEN?L.map((k,i)=>`<li style="display:flex;align-items:center;gap:8px;padding-inline-start:28px">
+      <span class="grow"><b>${esc(k.personal?'ختمتي':(k.name||'ختمة'))}</b><span class="sub" style="display:block">${k.kind==='tadabbur'?'ختمة التدبر':'ختمة التلاوة'} رقم ${AR(k.num)}</span><span class="sub" style="display:block">${dd(k.t)}</span></span>
+      <button class="btn btn-ghost sm" data-kd="${i}" type="button">🎖 إصدار الشهادة</button></li>`).join(''):''}`}
+function bindKhList(){const kr=$('#kh-row');if(kr){const t=()=>{KHOPEN=!KHOPEN;render()};kr.onclick=t;kr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}}
+  document.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>{const k=MYKH&&MYKH[+b.dataset.kd];if(!k)return;
   $('#layer').innerHTML=`<div class="modal"><div class="dlg">
     <div class="big" style="color:var(--ok)">🌿 تقبّل الله</div>
     <div class="sub">${k.kind==='tadabbur'?'ختمة التدبر':'الختمة'} رقم ${AR(k.num)}${k.personal?'':` في «${esc(k.name||'')}»`}</div>
@@ -2317,7 +2320,7 @@ function statsCard(){const s=MYST;if(!s)return `<div class="card"><p class="h"><
   const row=(ic,t,v)=>`<li class="strow"><span aria-hidden="true">${ic}</span><span class="grow">${t}</span><b class="num">${v}</b></li>`;
   const since=s.days_since==null?'':s.days_since===0?'اليوم':s.days_since===1?'أمس':`منذ ${daysTxt(s.days_since)}`;
   return `<div class="card"><p class="h"><span>إحصائياتي</span></p><ul class="list stl">
-    ${row('📖','الختمات المكتملة',AR(s.khatmas))}${row('🔥','الأيام المتتالية',AR(s.streak))}${row('🏆','أطول سلسلة',AR(s.best))}
+    ${khStatRow(row,s)}${row('🔥','الأيام المتتالية',AR(s.streak))}${row('🏆','أطول سلسلة',AR(s.best))}
     ${since?row('🕒','آخر قراءة',since):''}${row('📗','الأوراد المقروءة',AR(s.wirds!=null?s.wirds:s.juz))}${s.topics?row('💡','موضوعات التدبر',AR(s.topics)):''}</ul></div>`}
 function modeCard(){const adm=A.role==='admin';
   return `<div class="card"><p class="h"><span>الحساب</span></p>
@@ -3616,7 +3619,7 @@ function prevAdminCard(){const ws=G.wirds.filter(x=>x!==cur()).slice(-10).revers
 const gHead=()=>`<div class="gbar ghead"><button class="back" id="gback" type="button">› ${kindName(G.kind)}</button><span class="ghr"><span class="sub">${G.kind==='tadabbur'?'الختمة':'المجموعة'}: <b style="color:var(--ink)">${esc(G.group)}</b></span>${A.role==='admin'?'<button class="btn btn-ghost sm" id="g-set" type="button">⚙ الإعدادات</button>':mInvBtn()}</span></div>`;
 function bindGHead(){const b=$('#gback');if(b)b.onclick=()=>navTo('glist');const st=$('#g-set');if(st)st.onclick=()=>go('settings');const mi=$('#m-inv');if(mi)mi.onclick=()=>qrSheet(mInviteLink())}
 function accountView(){
-  return screenHead('حسابي')+statsCard()+khListCard()+modeCard()+`<div class="card"><p class="h"><span>التذكير</span></p>${prefRow().replace('margin-top:12px','margin-top:0')}</div>`+appCard()+trashCard()+shareCard()+`<div class="card">${feedbackRow()}</div>${delAccCard()}
+  return screenHead('حسابي')+statsCard()+modeCard()+`<div class="card"><p class="h"><span>التذكير</span></p>${prefRow().replace('margin-top:12px','margin-top:0')}</div>`+appCard()+trashCard()+shareCard()+`<div class="card">${feedbackRow()}</div>${delAccCard()}
     <div class="acclinks"><a class="back" href="/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
     <button class="back danger" id="logout" type="button">تسجيل الخروج</button></div>
     <p class="sub" style="text-align:center;margin:18px 0 0">«ختمة» · الإصدار <span dir="ltr">${DIAG.v}</span></p>`}

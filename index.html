@@ -596,7 +596,7 @@ const Q={"s":[["الفاتحة",1,7],["البقرة",8,286],["آل عمران",2
 <script src="/supabase-2.117.3.js"></script>
 <script>
 (function(){
-const DIAG={t0:Math.round(performance.now()),v:'2026-12-28a'};
+const DIAG={t0:Math.round(performance.now()),v:'2026-12-29a'};
 const N=6236, H=3600e3;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1002,23 +1002,38 @@ let NK=null;
 function khNew(){NK=null;go('newkh')}
 function newKhView(){const td=G.kind==='tadabbur',a=G.auto;
   const ready=td?G.tdb.topics.filter(t=>tReady(t.n)):[];
-  if(!NK)NK={from:td?(ready[0]?ready[0].n:1):1,unit:td?Math.min(3,Math.max(1,a.unit||1)):G.unit,hours:(td?a.hours:G.hours)||24,auto:!!a.enabled,time:a.time||'08:00',days:[...(a.days||[0,1,2,3,4,5,6])]};
+  if(!NK)NK={from:td?(ready[0]?ready[0].n:1):1,unit:td?Math.min(3,Math.max(1,a.unit||1)):G.unit,hours:(td?a.hours:G.hours)||24,auto:!!a.enabled,time:a.time||'08:00',days:[...(a.days||[0,1,2,3,4,5,6])],mode:'amt',dn:30};
   const fromOpts=td?ready.map(t=>`<option value="${t.n}" ${t.n===NK.from?'selected':''}>${AR(t.n)}. ${esc(tName(t))}</option>`).join('')
     :Array.from({length:240},(_,i)=>i+1).map(r=>`<option value="${r}" ${r===NK.from?'selected':''}>${rubLabel(r)} — ${ref(rubStart(r))}</option>`).join('');
   const units=td?[1,2,3].map(u=>`<button type="button" data-nkunit="${u}" aria-pressed="${NK.unit===u}">${u===1?'موضوع':u===2?'موضوعان':'٣ موضوعات'}</button>`).join('')
     :UNITS.map(u=>`<button type="button" data-nkunit="${u.n}" aria-pressed="${NK.unit===u.n}">${u.t}<small>${u.s}</small></button>`).join('');
   return screenHead('ختمة جديدة')+`<div class="card" id="newkh">
     <div class="field"><label for="nk-from">${td?'من أي موضوع تبدأ؟':'من أين تبدأ؟'}</label><select id="nk-from">${fromOpts}</select></div>
-    ${td&&!NK.auto?'':`<div class="field"><span class="lbl">${td?'عدد الموضوعات في كل ورد':'مقدار الورد'}</span><div class="opts">${units}</div>${td?'':etaLine(NK.from,NK.unit,NK.auto?NK.days.length:0)}</div>`}
+    ${td&&!NK.auto?'':nkWirdField(td,units)}
     <div class="field"><label for="nk-hours">مدة القراءة</label><select id="nk-hours">${[12,24,48,72].map(h=>`<option value="${h}" ${NK.hours===h?'selected':''}>${AR(h)} ساعة</option>`).join('')}</select></div>
     <div class="switch" style="margin-top:6px"><label for="nk-auto"><b>النشر التلقائي</b><br><span class="sub">ينشر التطبيق الورد بنفسه في موعده</span></label><input type="checkbox" id="nk-auto" ${NK.auto?'checked':''}></div>
     ${NK.auto?`${timeSel(NK.time)}
     <div class="field"><span class="lbl">الأيام</span><div class="days">${DAYS.map((d,i)=>`<button type="button" data-nkday="${i}" aria-pressed="${NK.days.includes(i)}" aria-label="${d[1]}" title="${d[1]}">${d[0]}</button>`).join('')}</div></div>`:`<p class="sub" style="margin:6px 0 0">${td?'تختار الموضوعات وتنشر كل ورد بنفسك.':'تنشر كل ورد بنفسك.'}</p>`}
     <p class="sub" style="margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)">تبدأ ${khResetTxt()} من الصفر، وتبقى الختمات السابقة محسوبة.</p>
     <button class="btn btn-main" id="nk-go" style="width:100%;margin-top:14px">بدء الختمة الجديدة</button></div>`}
+function nkRem(){const td=G.kind==='tadabbur';return td?G.tdb.topics.filter(t=>tReady(t.n)&&t.n>=NK.from).length:240-NK.from+1}
+function nkRange(){const r=nkRem(),mx=G.kind==='tadabbur'?8:80;return {min:Math.max(1,Math.ceil(r/mx)),max:Math.max(1,Math.min(365,r)),mx}}
+function nkCalc(){const rem=nkRem(),g=nkRange(),d=Math.min(g.max,Math.max(g.min,NK.dn||g.min)),u=Math.min(g.mx,Math.max(1,Math.ceil(rem/d)));return {u,real:Math.ceil(rem/u)}}
+function nkWirdField(td,units){const seg=`<div class="seg tabs wzseg" role="group"><button type="button" data-nkm="amt" aria-pressed="${NK.mode==='amt'}">بالمقدار</button><button type="button" data-nkm="days" aria-pressed="${NK.mode==='days'}">بالأيام</button></div>`;
+  if(NK.mode==='amt')return `<div class="field"><span class="lbl">${td?'عدد الموضوعات في كل ورد':'مقدار الورد'}</span>${seg}<div class="opts">${units}</div>${td?'':etaLine(NK.from,NK.unit,NK.auto?NK.days.length:0)}</div>`;
+  const g=nkRange(),c=nkCalc(),chips=[3,7,10,15,20,30,40,60,90,120,180,240].filter(d=>d>=g.min&&d<=g.max);
+  const ut=td?nTopics(c.u):(()=>{const j=Math.floor(c.u/8),r=c.u%8,jt=j===0?'':j===1?'جزء':j===2?'جزءان':AR(j)+' أجزاء',rt=({1:'ربع حزب',2:'نصف حزب',3:'ثلاثة أرباع حزب',4:'حزب',5:'حزب وربع',6:'حزب ونصف',7:'حزب وثلاثة أرباع'})[r];return jt&&rt?jt+' و'+rt:jt||rt})();
+  return `<div class="field"><span class="lbl">${td?'عدد الموضوعات في كل ورد':'مقدار الورد'}</span>${seg}
+    <label for="nk-dn">أختم في</label><div style="display:flex;align-items:center;gap:8px"><input type="number" id="nk-dn" inputmode="numeric" min="${g.min}" max="${g.max}" value="${NK.dn}" style="flex:1"><span>يوماً</span></div>
+    <div class="wzchips">${chips.map(d=>`<button type="button" data-nkd="${d}" aria-pressed="${NK.dn===d}">${AR(d)}</button>`).join('')}</div>
+    <p class="sub" style="margin:10px 0 0"><b style="color:var(--ink)">وِردك: ${ut} كل يوم</b>${c.real!==NK.dn?` · تختم في ${daysTxt(c.real)}`:''}</p>
+    <p class="sub" style="margin:4px 0 0">من ${AR(g.min)} إلى ${AR(g.max)} يوماً</p></div>`}
 function bindNewKh(){$('#sback').onclick=back;const td=G.kind==='tadabbur';
   $('#nk-from').onchange=e=>{NK.from=+e.target.value;render()};
   document.querySelectorAll('[data-nkunit]').forEach(b=>b.onclick=()=>{NK.unit=+b.dataset.nkunit;render()});
+  document.querySelectorAll('[data-nkm]').forEach(b=>b.onclick=()=>{NK.mode=b.dataset.nkm;render()});
+  document.querySelectorAll('[data-nkd]').forEach(b=>b.onclick=()=>{NK.dn=+b.dataset.nkd;render()});
+  const dn=$('#nk-dn');if(dn)dn.onchange=e=>{const v=+e.target.value;if(v>0){NK.dn=Math.round(v);render()}};
   $('#nk-hours').onchange=e=>{NK.hours=+e.target.value};
   $('#nk-auto').onchange=e=>{NK.auto=e.target.checked;render()};
   ['#au-h','#au-m','#au-ap'].forEach(q=>{const el=$(q);if(el)el.onchange=()=>{NK.time=timeVal()}});
@@ -1026,9 +1041,11 @@ function bindNewKh(){$('#sback').onclick=back;const td=G.kind==='tadabbur';
   $('#nk-go').onclick=async e=>{
     if(!G.paused){toast('بدأت الختمة التالية بالفعل.');return goHome()}
     if(NK.auto&&!NK.days.length)return toast('اختر يوماً واحداً على الأقل.');
+    const dm=NK.mode==='days'&&!(td&&!NK.auto);if(dm){const g=nkRange();if(!(NK.dn>=g.min&&NK.dn<=g.max))return toast(`اختر من ${AR(g.min)} إلى ${AR(g.max)} يوماً`)}
+    const nu=dm?nkCalc().u:NK.unit;
     const b=e.currentTarget;b.disabled=true;b.textContent='جارٍ البدء…';
-    const set={auto_enabled:NK.auto,auto_time:NK.time,auto_days:NK.days,auto_unit:NK.unit,auto_hours:NK.hours};
-    if(!td){set.unit=NK.unit;set.hours=NK.hours}
+    const set={auto_enabled:NK.auto,auto_time:NK.time,auto_days:NK.days,auto_unit:nu,auto_hours:NK.hours};
+    if(!td){set.unit=dm?[1,2,4,8,16,24].find(x=>x>=nu)||24:nu;set.hours=NK.hours}
     const ok=await khRestart(NK.from,set);
     if(!ok){b.disabled=false;b.textContent='بدء الختمة الجديدة';return}
     NK=null;goHome();khDoneToast()}}
